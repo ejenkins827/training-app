@@ -1,0 +1,112 @@
+export type Kind = 'weighted' | 'assisted' | 'bodyweight' | 'carry'
+export type Effort = 'easy' | 'right' | 'hard'
+export type Flag = 'too_easy' | 'too_hard' | 'confusing' | 'too_long' | 'pain'
+export type WorkoutKey = 'A' | 'B'
+export type Mode = 'standard' | 'express' | 'light'
+
+export interface ExerciseDef {
+  id: string
+  name: string
+  group: string
+  kind: Kind
+  unit: 'reps' | 'm' | 's'
+  equipment: string
+  description: string
+  cues: string[]
+  purpose: string
+  video: string
+  perSide?: boolean
+  warmup?: boolean
+  main?: boolean
+  increment?: number
+  bigIncrement?: number
+  startLoad?: number
+  firstLoad?: number
+  userSetsWeek1?: boolean
+  suggestedStart?: number
+  loadBase?: 'hexBar'
+  startPlatesPerSide?: number
+  loadNote?: string
+  harderVariation?: string
+}
+
+export interface WorkoutItem {
+  exercise: string
+  sets: number
+  repRange: [number, number]
+}
+
+export interface Phase {
+  name: string
+  firstWeek: number
+  lastWeek: number
+  rpe: string
+  rpeCleared?: string
+  mainLiftRange?: [number, number]
+  note: string
+}
+
+export interface Rules {
+  defaultRestSeconds: number
+  expressRestSeconds: number
+  warmupPercent: number
+  warmupReps: number
+  assistedWarmupExtra: number
+  hardSessionsBeforeReduce: number
+  reduceFactor: number
+  gapDays: number
+  gapFactors: number[]
+  lightSessionSets: number
+  lightSessionFactor: number
+  deloadWeeks: number[]
+  loadStep: number
+  effortCapRpe: number
+  effortCapRpeCleared: number
+}
+
+export interface Program {
+  version: number
+  rules: Rules
+  phases: Phase[]
+  workouts: Record<WorkoutKey, { name: string; items: WorkoutItem[] }>
+  express: { firstExercises: number; sets: number; addCarry: boolean }
+  travelSwaps: { exercise: string; hotelGym: string; hotelRoom: string; note?: string }[]
+  plusModules: { id: string; name: string; minutes: number; unlockWeek: number; suggested?: boolean; items: { exercise: string; sets: number; target: string }[] }[]
+  exercises: ExerciseDef[]
+}
+
+/** Per-exercise progression state, stored on the device. */
+export interface LiftState {
+  /** Working load in lb. For assisted exercises this is the assistance (lower = harder). null = not set yet. */
+  load: number | null
+  /** Target reps (or metres/seconds) per working set. */
+  target: number
+  /** Consecutive sessions rated hard / too hard. */
+  hardStreak: number
+  /** First working load ever recorded, for "up X lb since you started". */
+  startLoad: number | null
+}
+
+export interface SetLog {
+  warmup: boolean
+  weight: number | null
+  reps: number
+  targetReps: number
+  done: boolean
+  effort?: Effort
+}
+
+export interface Gym {
+  id: string
+  name: string
+  hexBarWeight: number
+}
+
+export interface Settings {
+  gyms: Gym[]
+  activeGymId: string
+  restSeconds: number
+  mriCleared: boolean
+  sound: boolean
+  haptics: boolean
+}

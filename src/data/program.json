@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "rules": {
+    "defaultRestSeconds": 75,
+    "expressRestSeconds": 60,
+    "warmupPercent": 0.5,
+    "warmupReps": 8,
+    "assistedWarmupExtra": 20,
+    "hardSessionsBeforeReduce": 2,
+    "reduceFactor": 0.9,
+    "gapDays": 7,
+    "gapFactors": [0.8, 0.9],
+    "lightSessionSets": 2,
+    "lightSessionFactor": 0.9,
+    "deloadWeeks": [7],
+    "loadStep": 5,
+    "effortCapRpe": 7,
+    "effortCapRpeCleared": 8
+  },
+  "phases": [
+    { "name": "Learn", "firstWeek": 1, "lastWeek": 4, "rpe": "5–6", "note": "Learn the movements and find your working weights. Finish every set feeling you could do 4–5 more." },
+    { "name": "Build", "firstWeek": 5, "lastWeek": 8, "rpe": "6–7", "note": "Steady increases. Stop with 3–4 reps in reserve. Power module unlocks." },
+    { "name": "Strengthen", "firstWeek": 9, "lastWeek": 12, "rpe": "7", "rpeCleared": "8", "mainLiftRange": [6, 8], "note": "Main lifts move to 6–8 reps. Stop with 2–3 reps in reserve." }
+  ],
+  "workouts": {
+    "A": {
+      "name": "Workout A",
+      "items": [
+        { "exercise": "hex_bar_deadlift", "sets": 3, "repRange": [8, 10] },
+        { "exercise": "machine_chest_press", "sets": 3, "repRange": [10, 12] },
+        { "exercise": "standing_cable_row", "sets": 3, "repRange": [10, 12] },
+        { "exercise": "goblet_squat_to_bench", "sets": 3, "repRange": [10, 12] },
+        { "exercise": "farmer_carry", "sets": 3, "repRange": [40, 40] },
+        { "exercise": "dead_bug", "sets": 2, "repRange": [8, 10] }
+      ]
+    },
+    "B": {
+      "name": "Workout B",
+      "items": [
+        { "exercise": "leg_press", "sets": 3, "repRange": [10, 12] },
+        { "exercise": "assisted_pull_up", "sets": 3, "repRange": [8, 10] },
+        { "exercise": "half_kneeling_db_press", "sets": 3, "repRange": [8, 10] },
+        { "exercise": "db_step_up", "sets": 3, "repRange": [8, 10] },
+        { "exercise": "back_extension", "sets": 2, "repRange": [12, 15] },
+        { "exercise": "suitcase_carry", "sets": 2, "repRange": [30, 30] },
+        { "exercise": "pallof_press", "sets": 2, "repRange": [10, 12] }
+      ]
+    }
+  },
+  "express": {
+    "firstExercises": 3,
+    "sets": 2,
+    "addCarry": true
+  },
+  "travelSwaps": [
+    { "exercise": "hex_bar_deadlift", "hotelGym": "db_romanian_deadlift", "hotelRoom": "single_leg_rdl" },
+    { "exercise": "machine_chest_press", "hotelGym": "db_floor_press", "hotelRoom": "push_up" },
+    { "exercise": "standing_cable_row", "hotelGym": "one_arm_db_row", "hotelRoom": "backpack_row" },
+    { "exercise": "goblet_squat_to_bench", "hotelGym": "goblet_squat", "hotelRoom": "squat_to_chair" },
+    { "exercise": "leg_press", "hotelGym": "db_split_squat", "hotelRoom": "bulgarian_split_squat" },
+    { "exercise": "assisted_pull_up", "hotelGym": "lat_pulldown", "hotelRoom": "prone_ytw" },
+    { "exercise": "half_kneeling_db_press", "hotelGym": "half_kneeling_db_press", "hotelRoom": "pike_push_up" },
+    { "exercise": "db_step_up", "hotelGym": "db_step_up", "hotelRoom": "chair_step_up" },
+    { "exercise": "farmer_carry", "hotelGym": "farmer_carry", "hotelRoom": "stair_walking" },
+    { "exercise": "suitcase_carry", "hotelGym": "suitcase_carry", "hotelRoom": "stair_walking" },
+    { "exercise": "dead_bug", "hotelGym": "dead_bug", "hotelRoom": "dead_bug" },
+    { "exercise": "pallof_press", "hotelGym": "band_pallof_press", "hotelRoom": "side_plank" },
+    { "exercise": "back_extension", "hotelGym": "glute_bridge", "hotelRoom": "glute_bridge", "note": "Not in the original brief; glute bridge chosen as the closest no-equipment swap." }
+  ],
+  "plusModules": [
+    { "id": "balance", "name": "Balance", "minutes": 10, "unlockWeek": 1, "suggested": true, "items": [
+      { "exercise": "single_leg_stance", "sets": 3, "target": "30 s/leg" },
+      { "exercise": "tandem_walk", "sets": 2, "target": "10 m" },
+      { "exercise": "reactive_steps", "sets": 1, "target": "5/leg each direction" },
+      { "exercise": "slow_step_down", "sets": 2, "target": "6/leg" }
+    ]},
+    { "id": "power", "name": "Power", "minutes": 10, "unlockWeek": 5, "items": [
+      { "exercise": "kettlebell_swing", "sets": 4, "target": "10 (25–35 lb)" },
+      { "exercise": "speed_step_up", "sets": 3, "target": "5/leg" },
+      { "exercise": "fast_cable_punch", "sets": 3, "target": "6/side" }
+    ]},
+    { "id": "mobility", "name": "Mobility", "minutes": 10, "unlockWeek": 1, "items": [
+      { "exercise": "chin_tucks_wall_angels", "sets": 2, "target": "10" },
+      { "exercise": "hip_flexor_stretch", "sets": 2, "target": "45 s/side" },
+      { "exercise": "open_book", "sets": 2, "target": "8/side" },
+      { "exercise": "dead_hang", "sets": 3, "target": "15–30 s" }
+    ]},
+    { "id": "arms", "name": "Arms", "minutes": 10, "unlockWeek": 1, "items": [
+      { "exercise": "db_curl", "sets": 3, "target": "12" },
+      { "exercise": "triceps_pushdown", "sets": 3, "target": "12" },
+      { "exercise": "rear_delt_fly", "sets": 3, "target": "15" }
+    ]},
+    { "id": "home", "name": "Home floor routine", "minutes": 15, "unlockWeek": 1, "items": [
+      { "exercise": "glute_bridge", "sets": 3, "target": "12" },
+      { "exercise": "dead_bug", "sets": 2, "target": "8/side" },
+      { "exercise": "side_plank", "sets": 2, "target": "20–30 s/side" },
+      { "exercise": "bird_dog", "sets": 2, "target": "8/side" },
+      { "exercise": "goblet_squat", "sets": 2, "target": "10 (30 lb)" },
+      { "exercise": "hip_flexor_stretch", "sets": 1, "target": "45 s/side" },
+      { "exercise": "open_book", "sets": 1, "target": "8/side" }
+    ]}
+  ],
+  "exercises": [
+    {
+      "id": "hex_bar_deadlift", "name": "Hex bar deadlift", "group": "Workout A", "kind": "weighted", "unit": "reps",
+      "equipment": "Hex bar (six-sided bar) + plates",
+      "description": "Stand inside the six-sided bar with the handles at your sides. Bend at your hips and knees, grip the handles, and stand up tall by pushing the floor away, back flat. Lower it the same way, under control.",
+      "cues": ["Feet hip-width, centered in the bar", "Chest up, back flat, eyes ahead", "Push the floor away; hips and shoulders rise together", "Exhale as you stand; don't hold your breath"],
+      "purpose": "Legs, glutes, back and grip: safe lifting in real life.",
+      "video": "", "warmup": true, "main": true, "increment": 10, "bigIncrement": 20,
+      "loadBase": "hexBar", "startPlatesPerSide": 10
+    },
+    {
+      "id": "machine_chest_press", "name": "Machine chest press", "group": "Workout A", "kind": "weighted", "unit": "reps",
+      "equipment": "Seated chest press machine",
+      "description": "Sit with your back flat against the pad and the handles at mid-chest height. Push the handles straight out until your arms are nearly straight, then let them come back slowly.",
+      "cues": ["Adjust the seat so handles line up with mid-chest", "Shoulder blades back against the pad", "Exhale as you push", "Don't let the weights clang between reps"],
+      "purpose": "Chest, shoulders and triceps: pushing strength.",
+      "video": "", "warmup": true, "main": true, "increment": 5, "bigIncrement": 10,
+      "userSetsWeek1": true, "suggestedStart": 30
+    },
+    {
+      "id": "standing_cable_row", "name": "Standing cable row", "group": "Workout A", "kind": "weighted", "unit": "reps",
+      "equipment": "Cable station with a handle at chest height",
+      "description": "Face the cable machine, holding the handle(s) with arms straight out, knees soft. Pull your elbows back past your ribs, squeezing your shoulder blades together, then let your arms return slowly.",
+      "cues": ["Stand tall, slight bend in the knees", "Pull with your elbows, not your hands", "Squeeze shoulder blades together at the end", "Don't lean back to move the weight"],
+      "purpose": "Upper back and biceps: posture and pulling strength.",
+      "video": "", "warmup": true, "increment": 5, "bigIncrement": 10,
+      "userSetsWeek1": true, "suggestedStart": 30
+    },
+    {
+      "id": "goblet_squat_to_bench", "name": "Goblet squat to bench", "group": "Workout A", "kind": "weighted", "unit": "reps",
+      "equipment": "One dumbbell + a bench behind you",
+      "description": "Hold one dumbbell upright against your chest with both hands cupping the top. Sit back until you lightly touch the bench behind you, then stand.",
+      "cues": ["Feet a little wider than hips, toes slightly out", "Touch the bench, don't sit and relax", "Knees track over your toes", "Exhale as you stand"],
+      "purpose": "Legs and hips: a controlled sit-and-stand.",
+      "video": "", "warmup": true, "increment": 5, "bigIncrement": 10, "startLoad": 20
+    },
+    {
+      "id": "farmer_carry", "name": "Farmer carry", "group": "Workout A", "kind": "carry", "unit": "m",
+      "equipment": "Two dumbbells (weight is per hand)",
+      "description": "Pick up a heavy dumbbell in each hand and walk tall for the set distance. Set them down with a flat back, the same way you'd do a deadlift.",
+      "cues": ["Stand tall, shoulders down and back", "Short, steady steps", "Breathe normally", "Grip hard; put them down before your grip fails"],
+      "purpose": "Grip, core, posture: carrying groceries and luggage with ease.",
+      "video": "", "increment": 5, "bigIncrement": 10, "startLoad": 30, "loadNote": "per hand"
+    },
+    {
+      "id": "dead_bug", "name": "Dead bug", "group": "Workout A", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "Mat",
+      "description": "Lie on your back with arms pointing at the ceiling and knees bent at 90° above your hips. Slowly lower one arm overhead and the opposite leg toward the floor, keeping your lower back pressed down, then return and switch sides.",
+      "cues": ["Lower back stays glued to the floor", "Move slowly; exhale as you reach", "Only go as low as you can without your back arching"],
+      "purpose": "Deep core control that protects your back.",
+      "video": "", "harderVariation": "Hold a light dumbbell in your hands, or straighten the moving leg further."
+    },
+    {
+      "id": "leg_press", "name": "Leg press", "group": "Workout B", "kind": "weighted", "unit": "reps",
+      "equipment": "Leg press machine",
+      "description": "Sit in the machine with your feet flat on the platform, hip-width apart. Release the safety, lower the platform by bending your knees toward your chest, then press it back up without locking your knees.",
+      "cues": ["Lower back stays against the pad", "Knees track over your toes", "Stop before your hips curl up off the seat", "Exhale as you press; don't lock the knees"],
+      "purpose": "Legs and glutes: strength for stairs, standing up and hiking.",
+      "video": "", "warmup": true, "main": true, "increment": 10, "bigIncrement": 20,
+      "userSetsWeek1": true, "suggestedStart": 90
+    },
+    {
+      "id": "assisted_pull_up", "name": "Assisted pull-up", "group": "Workout B", "kind": "assisted", "unit": "reps",
+      "equipment": "Assisted dip/chin machine",
+      "description": "Kneel or stand on the machine's platform, which pushes you up and makes the pull-up lighter. Grip the handles, pull your chest toward the bar, then lower slowly. The number you set is the help you get: progress means LESS assistance.",
+      "cues": ["Start from a dead hang, shoulders pulled down", "Pull elbows down toward your back pockets", "Lower slowly, about 2–3 seconds", "Step off carefully; the platform springs up"],
+      "purpose": "Back and arms: real-world pulling and hanging strength.",
+      "video": "", "warmup": true, "increment": 5, "bigIncrement": 10,
+      "userSetsWeek1": true, "suggestedStart": 90, "loadNote": "assistance"
+    },
+    {
+      "id": "half_kneeling_db_press", "name": "Half-kneeling one-arm dumbbell press", "group": "Workout B", "kind": "weighted", "unit": "reps", "perSide": true,
+      "equipment": "One dumbbell + a pad for your knee",
+      "description": "Kneel on one knee with the other foot flat in front. Hold the dumbbell at your shoulder on the side of the down knee, press it straight overhead, then lower it back to your shoulder.",
+      "cues": ["Squeeze the glute of the down knee to stay tall", "Ribs down; don't arch your back", "Exhale as you press", "Switch knees when you switch arms"],
+      "purpose": "Shoulders and core: overhead strength without straining your back.",
+      "video": "", "warmup": true, "main": true, "increment": 5, "bigIncrement": 10, "startLoad": 15
+    },
+    {
+      "id": "db_step_up", "name": "Dumbbell step-up", "group": "Workout B", "kind": "weighted", "unit": "reps", "perSide": true,
+      "equipment": "Sturdy step or box, 12–16\" (dumbbells optional)",
+      "description": "Place one whole foot on the box and step up by pushing through that foot until you're standing tall on top. Step back down slowly with the same leg leading. Start with bodyweight, then hold a dumbbell in each hand.",
+      "cues": ["Whole foot on the box", "Push through the top leg, not off the bottom one", "Stand fully tall at the top", "Lower yourself slowly"],
+      "purpose": "Leg strength and balance for stairs, curbs and trails.",
+      "video": "", "increment": 5, "bigIncrement": 10, "startLoad": 0, "firstLoad": 10, "loadNote": "per hand"
+    },
+    {
+      "id": "back_extension", "name": "Back extension", "group": "Workout B", "kind": "bodyweight", "unit": "reps",
+      "equipment": "45° back extension bench",
+      "description": "Set the pad just below your hip bones and hook your heels under the rollers. Hinge forward at the hips with a flat back, then raise your body until it's a straight line from heels to head. Don't go past straight.",
+      "cues": ["Hinge at the hips, not the low back", "Squeeze your glutes to come up", "Stop at a straight line; no arching", "Arms crossed on your chest"],
+      "purpose": "Glutes and back muscles: a resilient lower back.",
+      "video": "", "harderVariation": "Hold a 10 lb plate against your chest."
+    },
+    {
+      "id": "suitcase_carry", "name": "Suitcase carry", "group": "Workout B", "kind": "carry", "unit": "m", "perSide": true,
+      "equipment": "One dumbbell or kettlebell",
+      "description": "Hold one heavy dumbbell in one hand, like a suitcase, and walk tall without leaning toward it. Walk the set distance, then switch hands.",
+      "cues": ["Stay perfectly upright; don't lean", "Shoulders level", "Free arm relaxed at your side", "Breathe normally"],
+      "purpose": "Side core and grip: staying steady when life is lopsided.",
+      "video": "", "increment": 5, "bigIncrement": 10, "startLoad": 30
+    },
+    {
+      "id": "pallof_press", "name": "Pallof press", "group": "Workout B", "kind": "weighted", "unit": "reps", "perSide": true,
+      "equipment": "Cable station, handle at chest height",
+      "description": "Stand side-on to a cable, handle at your chest. Press it straight out and hold, resisting the sideways pull.",
+      "cues": ["Feet shoulder-width, knees soft", "Press straight out, pause 2 seconds, bring it back", "Don't let your body twist toward the machine", "Breathe out as you press"],
+      "purpose": "Anti-twist core strength that protects your back.",
+      "video": "", "increment": 5, "bigIncrement": 10, "userSetsWeek1": true, "suggestedStart": 10
+    },
+
+    {
+      "id": "db_romanian_deadlift", "name": "Dumbbell Romanian deadlift", "group": "Travel", "kind": "weighted", "unit": "reps",
+      "equipment": "Two dumbbells",
+      "description": "Stand holding dumbbells in front of your thighs. Push your hips back and slide the weights down your legs, knees slightly bent and back flat, until you feel a stretch in your hamstrings. Stand back up by driving your hips forward.",
+      "cues": ["Hips go back, not down", "Weights stay close to your legs", "Back stays flat", "Stop at mid-shin or when your back wants to round"],
+      "purpose": "Hamstrings, glutes and back: the hotel-gym deadlift.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "single_leg_rdl", "name": "Single-leg Romanian deadlift", "group": "Travel", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "None (touch a wall or chair for balance if needed)",
+      "description": "Stand on one leg, knee soft. Tip forward from the hips while your free leg reaches straight back, until your body is nearly parallel to the floor, then return to standing.",
+      "cues": ["Hips stay square to the floor", "Reach the back heel toward the wall behind you", "Fingertips on a wall is fine"],
+      "purpose": "Hamstrings, glutes and balance with no equipment.",
+      "video": ""
+    },
+    {
+      "id": "db_floor_press", "name": "Dumbbell bench or floor press", "group": "Travel", "kind": "weighted", "unit": "reps",
+      "equipment": "Two dumbbells + bench (or the floor)",
+      "description": "Lie on a bench or the floor with a dumbbell in each hand at chest level, elbows at about 45° from your body. Press the weights up until your arms are straight, then lower them slowly.",
+      "cues": ["Elbows angled, not flared straight out", "On the floor, let your upper arms touch down gently", "Exhale as you press"],
+      "purpose": "Chest, shoulders and triceps: replaces the chest press machine.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "push_up", "name": "Push-up (hands elevated if needed)", "group": "Travel", "kind": "bodyweight", "unit": "reps",
+      "equipment": "None; a desk, bed edge or counter makes it easier",
+      "description": "Hands slightly wider than your shoulders, body in a straight line from head to heels. Lower your chest toward the floor or surface, then push back up. The higher your hands, the easier it is.",
+      "cues": ["Body stays one straight plank", "Elbows angled back at about 45°", "Pick a height where you can do 10 good reps"],
+      "purpose": "Chest, shoulders and core: push strength anywhere.",
+      "video": ""
+    },
+    {
+      "id": "one_arm_db_row", "name": "One-arm dumbbell row", "group": "Travel", "kind": "weighted", "unit": "reps", "perSide": true,
+      "equipment": "Dumbbell + bench",
+      "description": "Put one hand and knee on a bench, back flat. Hold a dumbbell in the other hand with your arm straight, pull it up toward your hip, then lower it slowly.",
+      "cues": ["Back flat like a table", "Pull toward your hip, not your armpit", "Don't twist to lift it"],
+      "purpose": "Upper back and biceps: replaces the cable row.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "backpack_row", "name": "Towel/door or backpack row", "group": "Travel", "kind": "bodyweight", "unit": "reps",
+      "equipment": "A loaded backpack, or a towel looped around a sturdy door handle",
+      "description": "Backpack: hinge forward with a flat back and row the pack to your belly. Towel: hold both ends of a towel wrapped around a closed door's handles, lean back with straight arms, and pull your chest toward the door.",
+      "cues": ["Squeeze your shoulder blades together", "For the door version, make sure the door is closed and latched, and you're on the side it opens away from", "Control the way back"],
+      "purpose": "Upper back pulling with no gym.",
+      "video": ""
+    },
+    {
+      "id": "goblet_squat", "name": "Goblet squat", "group": "Travel", "kind": "weighted", "unit": "reps",
+      "equipment": "One dumbbell or kettlebell",
+      "description": "Hold one dumbbell upright against your chest. Sit down between your heels as deep as feels comfortable with your chest up, then stand.",
+      "cues": ["Heels flat", "Elbows inside your knees at the bottom", "Exhale as you stand"],
+      "purpose": "Legs and hips: the classic squat pattern.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "squat_to_chair", "name": "Slow split squat or squat to chair", "group": "Travel", "kind": "bodyweight", "unit": "reps",
+      "equipment": "A sturdy chair",
+      "description": "Squat to chair: stand in front of a chair and slowly sit back until you just touch it, then stand without using your hands. Slow split squat: take a long step, lower your back knee toward the floor over 3 seconds, then stand.",
+      "cues": ["Take 3 seconds to lower", "Touch the chair; don't plop down", "Stand without using your hands"],
+      "purpose": "Leg strength with no equipment.",
+      "video": ""
+    },
+    {
+      "id": "db_split_squat", "name": "Dumbbell split squat", "group": "Travel", "kind": "weighted", "unit": "reps", "perSide": true,
+      "equipment": "Two dumbbells",
+      "description": "Take a long stance, one foot forward and one back, holding a dumbbell in each hand. Drop your back knee straight down toward the floor, then push back up through your front foot.",
+      "cues": ["Torso tall", "Front knee over your foot", "Back knee lowers gently, no slamming"],
+      "purpose": "Legs and balance: replaces the leg press.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "bulgarian_split_squat", "name": "Bulgarian split squat (foot on bed)", "group": "Travel", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "A bed, couch or chair behind you",
+      "description": "Stand a long stride in front of a bed and rest the top of your back foot on it. Lower your back knee toward the floor, then stand up by pushing through your front foot.",
+      "cues": ["Most of your weight on the front leg", "Go only as low as you can control", "Use a wall for balance if needed"],
+      "purpose": "Hard single-leg strength with no equipment.",
+      "video": ""
+    },
+    {
+      "id": "lat_pulldown", "name": "Lat pulldown (or dumbbell row)", "group": "Travel", "kind": "weighted", "unit": "reps",
+      "equipment": "Lat pulldown machine (if there isn't one, do one-arm dumbbell rows)",
+      "description": "Sit with your thighs under the pads and grab the bar a little wider than your shoulders. Pull the bar down to your upper chest, leading with your elbows, then let it rise slowly.",
+      "cues": ["Lean back only slightly", "Pull elbows down toward your back pockets", "Don't yank with your body"],
+      "purpose": "Back and arms: replaces the assisted pull-up.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "prone_ytw", "name": "Prone Y-T-W raises", "group": "Travel", "kind": "bodyweight", "unit": "reps",
+      "equipment": "Floor or bed",
+      "description": "Lie face down with your forehead on a towel. Lift your arms off the floor in a Y shape, then a T, then a W (elbows bent, squeezing them toward your ribs). One of each is one rep.",
+      "cues": ["Thumbs up", "Lift from your shoulder blades, not your low back", "Small, controlled lifts"],
+      "purpose": "Upper back and shoulder health: posture work with no equipment.",
+      "video": ""
+    },
+    {
+      "id": "pike_push_up", "name": "Pike push-up", "group": "Travel", "kind": "bodyweight", "unit": "reps",
+      "equipment": "None",
+      "description": "Start in a push-up position, then walk your feet in so your hips are high, like an upside-down V. Bend your elbows to lower the top of your head toward the floor between your hands, then press back up.",
+      "cues": ["Hips high", "Head goes forward of your hands, making a triangle", "Elevate your hands on a step to make it easier"],
+      "purpose": "Shoulders: overhead pressing with no equipment.",
+      "video": ""
+    },
+    {
+      "id": "chair_step_up", "name": "Step-up on sturdy chair or stairs", "group": "Travel", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "A sturdy chair pushed against a wall, or a flight of stairs",
+      "description": "Place your whole foot on the chair seat or a stair (two steps up for more challenge). Push through that foot to stand tall, then step down slowly.",
+      "cues": ["Chair against a wall so it can't slide", "Push through the top foot", "Lower slowly"],
+      "purpose": "Leg strength and balance in a hotel room.",
+      "video": ""
+    },
+    {
+      "id": "stair_walking", "name": "Stair walking (or skip)", "group": "Travel", "kind": "bodyweight", "unit": "reps",
+      "equipment": "Hotel stairwell",
+      "description": "Walk up 2–4 flights at a brisk, steady pace, holding the rail lightly. Walk back down carefully. Count each up-and-down trip as one rep. It's fine to skip carries when traveling.",
+      "cues": ["Steady pace; you should be able to talk", "Hand on the rail coming down"],
+      "purpose": "Leg endurance and conditioning: replaces carries.",
+      "video": ""
+    },
+    {
+      "id": "band_pallof_press", "name": "Band Pallof press", "group": "Travel", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "Resistance band anchored at chest height",
+      "description": "Anchor a band at chest height and stand side-on to it, holding the end at your chest. Press it straight out, hold for 2 seconds, and bring it back without letting your body twist.",
+      "cues": ["Step farther away for more tension", "Don't twist", "Breathe out as you press"],
+      "purpose": "Anti-twist core strength when there's no cable machine.",
+      "video": ""
+    },
+    {
+      "id": "side_plank", "name": "Side plank", "group": "Core / Home", "kind": "bodyweight", "unit": "s", "perSide": true,
+      "equipment": "Mat",
+      "description": "Lie on your side, propped on your forearm with your elbow under your shoulder. Lift your hips so your body makes a straight line, and hold. Bend your knees and rest on them to make it easier.",
+      "cues": ["Elbow under shoulder", "Hips up and forward, not sagging back", "Breathe steadily"],
+      "purpose": "Side core strength: hip and spine stability.",
+      "video": ""
+    },
+    {
+      "id": "glute_bridge", "name": "Glute bridge", "group": "Core / Home", "kind": "bodyweight", "unit": "reps",
+      "equipment": "Mat (dumbbell on hips optional)",
+      "description": "Lie on your back with knees bent and feet flat. Squeeze your glutes and lift your hips until your body is straight from knees to shoulders, pause, then lower slowly.",
+      "cues": ["Push through your heels", "Squeeze glutes at the top; don't arch your low back", "Pause 1 second at the top"],
+      "purpose": "Glutes: hip strength that takes load off your back and knees.",
+      "video": ""
+    },
+    {
+      "id": "bird_dog", "name": "Bird dog", "group": "Core / Home", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "Mat",
+      "description": "On hands and knees, slowly reach one arm forward and the opposite leg back until both are straight, hold for a second, then return. Alternate sides.",
+      "cues": ["Back stays flat, as if balancing a cup on it", "Reach long, not high", "Move slowly"],
+      "purpose": "Core and back stability, plus balance.",
+      "video": ""
+    },
+
+    {
+      "id": "single_leg_stance", "name": "Single-leg stance", "group": "Plus: Balance", "kind": "bodyweight", "unit": "s", "perSide": true,
+      "equipment": "None (stand near a counter or wall)",
+      "description": "Stand on one leg near something you can grab, and hold steady. When 30 seconds is easy, try it with eyes closed, then standing on a foam pad.",
+      "cues": ["Soft standing knee", "Eyes on a fixed point (until eyes-closed stage)", "Grab support any time; that's fine"],
+      "purpose": "Balance: one of the strongest predictors of fall risk with age.",
+      "video": ""
+    },
+    {
+      "id": "tandem_walk", "name": "Tandem walk", "group": "Plus: Balance", "kind": "bodyweight", "unit": "m",
+      "equipment": "A hallway or a line on the floor",
+      "description": "Walk heel-to-toe in a straight line, as if on a tightrope, for about 10 meters. Walk next to a wall so you can touch it if needed.",
+      "cues": ["Heel touches toe each step", "Look ahead, not at your feet", "Slow and steady"],
+      "purpose": "Dynamic balance for walking on uneven ground.",
+      "video": ""
+    },
+    {
+      "id": "reactive_steps", "name": "Lean-and-catch reactive steps", "group": "Plus: Balance", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "Open floor space",
+      "description": "Stand tall and lean forward from your ankles until you have to take a quick step to catch yourself. Reset and repeat. Do the same sideways and backward. Start with small leans.",
+      "cues": ["Lean from the ankles, body straight", "Step fast and decisively", "Start small; clear the floor of hazards"],
+      "purpose": "Trains the quick 'catch' step that prevents a fall.",
+      "video": ""
+    },
+    {
+      "id": "slow_step_down", "name": "Slow step-down", "group": "Plus: Balance", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "A low step (4–8\")",
+      "description": "Stand on a step on one leg. Slowly lower your other heel to tap the floor in front, taking 3 seconds, then stand back up through the standing leg.",
+      "cues": ["3 seconds down", "Standing knee tracks over your toes", "Just tap; don't shift weight to the floor"],
+      "purpose": "Knee control and confidence going down stairs.",
+      "video": ""
+    },
+    {
+      "id": "kettlebell_swing", "name": "Kettlebell swing", "group": "Plus: Power", "kind": "weighted", "unit": "reps",
+      "equipment": "Kettlebell, 25–35 lb",
+      "description": "With the bell on the floor in front of you, hinge at the hips and hike it back between your legs. Snap your hips forward to float the bell to chest height, letting your arms just guide it, then let it swing back as you hinge again.",
+      "cues": ["It's a hip snap, not a squat or an arm raise", "Stand fully tall at the top; squeeze your glutes", "Back flat when hinging"],
+      "purpose": "Explosive hip power, the kind that fades fastest with age.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "speed_step_up", "name": "Speed step-up", "group": "Plus: Power", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "Step or box, 12–16\"",
+      "description": "A step-up done fast on the way up: drive up onto the box as quickly as you can with control, then step down slowly.",
+      "cues": ["Fast up, slow down", "Whole foot on the box", "Quality over quantity"],
+      "purpose": "Leg power: catching yourself and climbing quickly.",
+      "video": ""
+    },
+    {
+      "id": "fast_cable_punch", "name": "Fast cable punch", "group": "Plus: Power", "kind": "weighted", "unit": "reps", "perSide": true,
+      "equipment": "Cable station, handle at shoulder height",
+      "description": "Stand facing away from the cable in a split stance, handle at your shoulder. Punch it forward quickly, rotating slightly through your hips, then return under control.",
+      "cues": ["Light weight; speed matters", "Power starts from your back foot and hips", "Control the return"],
+      "purpose": "Upper-body and rotational power.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "chin_tucks_wall_angels", "name": "Chin tucks + wall angels", "group": "Plus: Mobility", "kind": "bodyweight", "unit": "reps",
+      "equipment": "A wall",
+      "description": "Chin tuck: stand with your back to a wall and glide your head straight back, making a double chin, then relax. Wall angel: with arms bent like a goalpost against the wall, slide them up and down while keeping contact.",
+      "cues": ["Chin tuck is a glide, not a nod", "Keep your low back near the wall", "Only go as high as you can keep contact"],
+      "purpose": "Neck and upper-back posture, counters desk and phone posture.",
+      "video": ""
+    },
+    {
+      "id": "hip_flexor_stretch", "name": "Half-kneeling hip flexor stretch", "group": "Plus: Mobility", "kind": "bodyweight", "unit": "s", "perSide": true,
+      "equipment": "Pad for your knee",
+      "description": "Kneel on one knee with the other foot in front. Squeeze the glute on the kneeling side and gently shift your hips forward until you feel a stretch at the front of that hip. Hold.",
+      "cues": ["Tuck your tailbone under first", "Small shift forward is enough", "Breathe and relax into it"],
+      "purpose": "Opens tight hips from sitting; eases low-back strain.",
+      "video": ""
+    },
+    {
+      "id": "open_book", "name": "Open-book thoracic rotation", "group": "Plus: Mobility", "kind": "bodyweight", "unit": "reps", "perSide": true,
+      "equipment": "Mat",
+      "description": "Lie on your side with knees bent and stacked, arms straight out in front together. Open the top arm like a book, rotating your upper back until it reaches the other side, following your hand with your eyes. Return slowly.",
+      "cues": ["Knees stay together on the floor", "Rotate from your upper back", "Breathe out as you open"],
+      "purpose": "Upper-back rotation for reaching, turning and golf-style movement.",
+      "video": ""
+    },
+    {
+      "id": "dead_hang", "name": "Dead hang", "group": "Plus: Mobility", "kind": "bodyweight", "unit": "s",
+      "equipment": "Pull-up bar",
+      "description": "Grab a pull-up bar with an overhand grip and hang with your feet off the ground (or toes lightly touching), relaxing your shoulders. Use a step to get up and down.",
+      "cues": ["Step up and down; don't drop", "Toes on a box to take some weight at first", "Stop if your shoulders hurt"],
+      "purpose": "Grip and shoulder mobility.",
+      "video": ""
+    },
+    {
+      "id": "db_curl", "name": "Dumbbell curl", "group": "Plus: Arms", "kind": "weighted", "unit": "reps",
+      "equipment": "Two dumbbells",
+      "description": "Stand with a dumbbell in each hand, palms forward. Bend your elbows to bring the weights up toward your shoulders, then lower them slowly.",
+      "cues": ["Elbows stay at your sides", "No swinging", "Lower over 2 seconds"],
+      "purpose": "Biceps.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "triceps_pushdown", "name": "Cable triceps pushdown", "group": "Plus: Arms", "kind": "weighted", "unit": "reps",
+      "equipment": "Cable station with a rope or bar at the top",
+      "description": "Face the cable machine holding the rope or bar at chest height, elbows at your sides. Push down until your arms are straight, then let it rise back slowly.",
+      "cues": ["Elbows pinned to your sides", "Only your forearms move", "Stand tall"],
+      "purpose": "Triceps: the back of the arm.",
+      "video": "", "increment": 5
+    },
+    {
+      "id": "rear_delt_fly", "name": "Rear delt fly machine", "group": "Plus: Arms", "kind": "weighted", "unit": "reps",
+      "equipment": "Pec deck / rear delt machine (sit facing the pad)",
+      "description": "Sit facing the machine's chest pad and grab the handles with arms straight in front. Sweep your arms out wide and back, squeezing between your shoulder blades, then return slowly.",
+      "cues": ["Light weight, slow tempo", "Lead with your knuckles", "Shoulders stay down, away from your ears"],
+      "purpose": "Back of the shoulders: posture and shoulder health.",
+      "video": "", "increment": 5
+    }
+  ]
+}

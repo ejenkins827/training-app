@@ -1,0 +1,148 @@
+import { initialLiftState, prescribe, updateLiftState, type Change, type ExercisePlan } from './progression'
+import type { ExerciseDef, Gym, LiftState, Mode, Phase, Program, WorkoutItem, WorkoutKey } from './types'
+
+export interface ActiveWorkout {
+  id: string
+  key: WorkoutKey
+  mode: Mode
+  startedAt: number
+  gymId: string
+  week: number
+  phaseName: string
+  deload: boolean
+  gapStage: number | null
+  restSeconds: number
+  exercises: ExercisePlan[]
+  /** Index of the exercise on screen. */
+  cursor: number
+  /** Epoch ms when the current rest ends, or null. */
+  restEndsAt: number | null
+}
+
+export interface CompletedSession {
+  id: string
+  key: WorkoutKey
+  mode: Mode
+  startedAt: number
+  finishedAt: number
+  gymId: string
+  week: number
+  gapStage: number | null
+  exercises: ExercisePlan[]
+  changes: Record<string, Change>
+}
+
+export function exerciseMap(program: Program): Map<string, ExerciseDef> {
+  return new Map(program.exercises.map(e => [e.id, e]))
+}
+
+export function itemFor(program: Program, key: WorkoutKey, exerciseId: string): WorkoutItem {
+  const item = program.workouts[key].items.find(i => i.exercise === exerciseId)
+  if (!item) throw new Error(`${exerciseId} not in workout ${key}`)
+  return item
+}
+
+export function liftStateFor(states: Record<string, LiftState>, def: ExerciseDef, item: WorkoutItem, gym: Gym): LiftState {
+  return states[def.id] ?? initialLiftState(def, item, gym)
+}
+
+/** Which items a session of this mode contains. */
+export function itemsForMode(program: Program, key: WorkoutKey, mode: Mode): WorkoutItem[] {
+  const all = program.workouts[key].items
+  if (mode !== 'express') return all
+  const defs = exerciseMap(program)
+  const first = all.slice(0, program.express.firstExercises)
+  if (program.express.addCarry && !first.some(i => defs.get(i.exercise)?.kind === 'carry')) {
+    const carry = all.find(i => defs.get(i.exercise)?.kind === 'carry')
+    if (carry) first.push(carry)
+  }
+  return first
+}
+
+export interface BuildContext {
+  program: Program
+  key: WorkoutKey
+  mode: Mode
+  gym: Gym
+  week: number
+  phase: Phase
+  deload: boolean
+  gapStage: number | null
+  restSeconds: number
+  states: Record<string, LiftState>
+  now: number
+}
+
+export function buildWorkout(c: BuildContext): ActiveWorkout {
+  const defs = exerciseMap(c.program)
+  const exercises = itemsForMode(c.program, c.key, c.mode).map(item => {
+    const def = defs.get(item.exercise)!
+    return prescribe(def, item, liftStateFor(c.states, def, item, c.gym), {
+      rules: c.program.rules, phase: c.phase, gym: c.gym, mode: c.mode, gapStage: c.gapStage, deload: c.deload
+    })
+  })
+  return {
+    id: `s${c.now}`,
+    key: c.key,
+    mode: c.mode,
+    startedAt: c.now,
+    gymId: c.gym.id,
+    week: c.week,
+    phaseName: c.phase.name,
+    deload: c.deload,
+    gapStage: c.gapStage,
+    restSeconds: c.mode === 'express' ? c.program.rules.expressRestSeconds : c.restSeconds,
+    exercises,
+    cursor: 0,
+    restEndsAt: null
+  }
+}
+
+/** Switch a workout in progress to Express: first 3 exercises at 2 working sets + one carry, 60 s rest. Done sets are kept. */
+export function switchToExpress(w: ActiveWorkout, program: Program): ActiveWorkout {
+  const keep = new Set(itemsForMode(program, w.key, 'express').map(i => i.exercise))
+  const exercises: ExercisePlan[] = []
+  for (const ex of w.exercises) {
+    const started = ex.sets.some(s => s.done)
+    if (!keep.has(ex.exerciseId) && !started) continue
+    let working = 0
+    const sets = ex.sets.filter(s => {
+      if (s.warmup) return true
+      working++
+      return s.done || working <= program.express.sets
+    })
+    exercises.push({ ...ex, sets, plannedWorkingSets: Math.min(ex.plannedWorkingSets, Math.max(program.express.sets, sets.filter(s => !s.warmup).length)) })
+  }
+  const next = exercises.findIndex(e => !e.skipped && e.sets.some(s => !s.done))
+  return { ...w, mode: 'express', exercises, restSeconds: program.rules.expressRestSeconds, cursor: next === -1 ? exercises.length - 1 : next }
+}
+
+/** Rough duration in minutes: ~40 s per set (x2 per side) + rest + 1.5 min changeover per exercise. */
+export function estimateMinutes(w: Pick<ActiveWorkout, 'exercises' | 'restSeconds'>, defs: Map<string, ExerciseDef>): number {
+  let sec = 0
+  for (const ex of w.exercises) {
+    const per = defs.get(ex.exerciseId)?.perSide ? 70 : 40
+    sec += ex.sets.length * (per + w.restSeconds) + 90
+  }
+  return Math.max(5, Math.round(sec / 60 / 5) * 5)
+}
+
+/** Apply a finished workout to every exercise's progression state. */
+export function finishWorkout(w: ActiveWorkout, program: Program, gym: Gym, states: Record<string, LiftState>, now: number): { states: Record<string, LiftState>; session: CompletedSession } {
+  const defs = exerciseMap(program)
+  const next = { ...states }
+  const changes: Record<string, Change> = {}
+  const hold = w.mode === 'light' || w.gapStage !== null || w.deload
+  for (const ex of w.exercises) {
+    const def = defs.get(ex.exerciseId)!
+    const item = itemFor(program, w.key, ex.exerciseId)
+    const cur = liftStateFor(states, def, item, gym)
+    const r = updateLiftState(def, cur, ex.skipped ? [] : ex.sets, ex.flags, { rules: program.rules, gym, range: ex.range, plannedWorkingSets: ex.plannedWorkingSets, hold })
+    next[def.id] = r.state
+    changes[def.id] = r.change
+  }
+  return {
+    states: next,
+    session: { id: w.id, key: w.key, mode: w.mode, startedAt: w.startedAt, finishedAt: now, gymId: w.gymId, week: w.week, gapStage: w.gapStage, exercises: w.exercises, changes }
+  }
+}
