@@ -7,9 +7,9 @@ import type { ExercisePlan } from './progression'
 import type { ExerciseDef, Flag, Program, Walk } from './types'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-/** Unambiguous GDocP-style date: 05-Dec-2026. */
-export function gdpDate(d: Date): string {
-  return `${String(d.getDate()).padStart(2, '0')}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`
+/** Unambiguous GDocP-style date: 05-Dec-2026, or 05-Dec without the year. */
+export function gdpDate(d: Date, withYear = false): string {
+  return `${String(d.getDate()).padStart(2, '0')}-${MONTHS[d.getMonth()]}${withYear ? `-${d.getFullYear()}` : ''}`
 }
 
 const FLAG_LABEL: Record<Flag, string> = {
