@@ -30,7 +30,7 @@ describe('share messages', () => {
     expect(t).toContain('Hey hype man')
     expect(t).toContain('Hex bar deadlift: 65 lb × 8, 8, 8 (1 hard)')
     expect(t).toContain('Machine chest press: 30 lb × 10, 10, 10')
-    expect(t).toContain('Farmer carry: 30 lb each hand × 40, 40, 40 m')
+    expect(t).toContain('Farmer carry: 30 lb × 40, 40, 40 m, each hand')
     expect(t).toContain('Dead bug: 8, 8/side')
     expect(t).toContain('Farmer carry: 30→35 lb next time')
     expect(t).toContain('Too hard: Goblet squat to bench')
@@ -52,6 +52,13 @@ describe('share messages', () => {
       pu.sets.filter(s => !s.warmup).forEach((s, i) => (s.weight = 90 - i * 5))
     })
     expect(exerciseLine(b.exercises[1], program.exercises.find(e => e.id === 'assisted_pull_up')!)).toBe('Assisted pull-up: 90 lb assist × 8, 85 lb assist × 8, 80 lb assist × 8')
+  })
+  it('groups repeated mixed-weight sets', () => {
+    const a2 = session('A', new Date(2026, 11, 5, 9), w => {
+      const fc = w.exercises[4].sets
+      fc[0].weight = 35; fc[0].reps = 40; fc[1].weight = 50; fc[1].reps = 70; fc[2].weight = 50; fc[2].reps = 70
+    })
+    expect(exerciseLine(a2.exercises[4], program.exercises.find(e => e.id === 'farmer_carry')!)).toBe('Farmer carry: 35 lb × 40 m, 50 lb × 70 m (×2), each hand')
   })
   it('shares last week when nothing is logged yet this week', () => {
     const nextMon = new Date(2026, 11, 14, 8)

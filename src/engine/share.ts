@@ -45,10 +45,19 @@ export function exerciseLine(e: ExercisePlan, def: ExerciseDef): string {
   if (def.kind === 'bodyweight') body = `${reps.join(', ')}${unit(def)}`
   else {
     const same = sets.every(x => x.weight === sets[0].weight)
-    const lb = (w: number | null) => (def.kind === 'assisted' ? `${w} lb assist` : def.id === 'db_step_up' && w === 0 ? 'bodyweight' : `${w} lb${def.loadNote === 'per hand' ? ' each hand' : ''}`)
-    body = same
-      ? `${lb(sets[0].weight)} × ${reps.join(', ')}${unit(def)}`
-      : sets.map(x => `${lb(x.weight)} × ${x.reps}`).join(', ') + unit(def)
+    const hand = def.loadNote === 'per hand' ? ', each hand' : ''
+    const lb = (w: number | null) => (def.kind === 'assisted' ? `${w} lb assist` : def.id === 'db_step_up' && w === 0 ? 'bodyweight' : `${w} lb`)
+    if (same) body = `${lb(sets[0].weight)} × ${reps.join(', ')}${unit(def)}${hand}`
+    else {
+      // Group identical consecutive sets: "35 lb × 40 m, 50 lb × 70 m (×2)".
+      const groups: { w: number | null; r: number; n: number }[] = []
+      for (const x of sets) {
+        const g = groups[groups.length - 1]
+        if (g && g.w === x.weight && g.r === x.reps) g.n++
+        else groups.push({ w: x.weight, r: x.reps, n: 1 })
+      }
+      body = groups.map(g => `${lb(g.w)} × ${g.r}${unit(def)}${g.n > 1 ? ` (×${g.n})` : ''}`).join(', ') + hand
+    }
   }
   const hard = sets.filter(x => x.effort === 'hard').length
   const easy = sets.filter(x => x.effort === 'easy').length
