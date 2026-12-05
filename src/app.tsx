@@ -69,6 +69,28 @@ export function App() {
   )
 }
 
+/* ---------------- Encouragement ---------------- */
+
+const DAY_LINES = [
+  'Show up. The app handles the rest.',
+  'Every rep is a deposit in the strength bank.',
+  'Strong legs, steady balance, many good years.',
+  "Today's best is enough.",
+  'Small steps, done often, add up big.',
+  "Muscle is the organ you can build at any age.",
+  'Consistency beats intensity. Just start.',
+  'The hardest part is walking through the door.'
+]
+const DONE_LINES = [
+  'Stronger than yesterday.',
+  'Future you says thank you.',
+  'You showed up. That was the hard part.',
+  'Bones, muscle and balance all got a deposit today.',
+  'That is how strong is built: one set at a time.',
+  'Nicely done. Go enjoy the rest of your day.'
+]
+const pick = (lines: string[], seed: number) => lines[Math.abs(Math.floor(seed)) % lines.length]
+
 /* ---------------- Home ---------------- */
 
 function planContext(data: AppData, now: Date) {
@@ -133,13 +155,15 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
         </div>
       </header>
 
+      <p class="cheer">{pick(DAY_LINES, Math.floor(Date.now() / 86_400_000))}</p>
+
       {c.stage === 0 && daysAway > program.rules.gapDays && <div class="banner good">Welcome back. Weights adjusted for an easy restart.</div>}
 
       <section class="ringwrap">
         <Ring value={thisWeek} target={3} />
         <div>
           <div class="big">{thisWeek >= 3 ? 'Week done! 🎉' : `${thisWeek} of 3 this week`}</div>
-          <div class="muted">{streak > 0 ? `${streak}-week streak` : 'Any session or walk starts a streak'}{homeThisWeek ? ` · ${homeThisWeek} home` : ''}{walksThisWeek.length ? ` · ${walksThisWeek.length} walk${walksThisWeek.length > 1 ? 's' : ''}` : ''}</div>
+          <div class="muted">{streak > 0 ? `${streak}-week streak` : 'Any session or walk starts a streak ✨'}{homeThisWeek ? ` · ${homeThisWeek} home` : ''}{walksThisWeek.length ? ` · ${walksThisWeek.length} walk${walksThisWeek.length > 1 ? 's' : ''}` : ''}</div>
         </div>
       </section>
 
@@ -221,6 +245,11 @@ function Ring({ value, target }: { value: number; target: number }) {
   const p = Math.min(1, value / target)
   return (
     <svg class="ring" viewBox="0 0 84 84" role="img" aria-label={`${value} of ${target} sessions this week`}>
+      <defs>
+        <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1">
+          {['#ff3b5c', '#ff8a3d', '#ffd23f', '#3ddc84', '#3fa7ff', '#a86bff'].map((c, i) => <stop offset={`${i * 20}%`} stop-color={c} />)}
+        </linearGradient>
+      </defs>
       <circle cx="42" cy="42" r={r} class="ring-bg" />
       <circle cx="42" cy="42" r={r} class="ring-fg" stroke-dasharray={`${c * p} ${c}`} transform="rotate(-90 42 42)" />
       <text x="42" y="49" text-anchor="middle" class="ring-text">{value}/{target}</text>
@@ -534,9 +563,10 @@ function DoneScreen({ session, data, gym, update, onDone }: { session: Completed
     <main class="done">
       <div class="confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i style={`--i:${i}`} />)}</div>
       <h1>{program.workouts[session.key].name} done! 🎉</h1>
+      <p class="cheer">{pick(DONE_LINES, session.finishedAt)}</p>
       <p class="muted">{mins} min · {sets} working sets · {session.key === 'H' ? 'Home' : gym.name}</p>
 
-      {session.key === 'H' && <section class="card"><div class="win">🔥 This week counts toward your streak.</div><div class="muted">Home sessions don't change your gym weights.</div></section>}
+      {session.key === 'H' && <section class="card"><div class="win">✨ Counted toward your streak.</div><div class="muted">Home sessions don't change your gym weights.</div></section>}
 
       {session.key !== 'H' && progress.length > 0 && <section class="card">{progress.map(p => <div class="win">📈 {p}</div>)}</section>}
 

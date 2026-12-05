@@ -18,8 +18,8 @@ export default defineConfig({
         description: 'Personal strength-training companion',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0e1113',
-        theme_color: '#0e1113',
+        background_color: '#120a1a',
+        theme_color: '#120a1a',
         start_url: base,
         scope: base,
         icons: [
