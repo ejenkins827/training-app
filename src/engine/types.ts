@@ -100,6 +100,8 @@ export interface Gym {
   id: string
   name: string
   hexBarWeight: number
+  /** Set once you've checked the bar's real weight. */
+  barConfirmed?: boolean
 }
 
 export interface Settings {
@@ -109,4 +111,11 @@ export interface Settings {
   mriCleared: boolean
   sound: boolean
   haptics: boolean
+}
+
+export interface Walk {
+  id: string
+  at: number
+  minutes: number
+  pace: 'easy' | 'brisk'
 }

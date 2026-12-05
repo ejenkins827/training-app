@@ -17,6 +17,8 @@ export interface ActiveWorkout {
   cursor: number
   /** Epoch ms when the current rest ends, or null. */
   restEndsAt: number | null
+  /** [exercise, set] of the last completed set, for the effort rating. */
+  lastSet?: [number, number] | null
 }
 
 export interface CompletedSession {
