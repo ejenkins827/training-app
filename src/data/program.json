@@ -111,7 +111,7 @@
       "loadBase": "hexBar", "startPlatesPerSide": 10
     },
     {
-      "id": "machine_chest_press", "name": "Machine chest press", "group": "Workout A", "kind": "weighted", "unit": "reps",
+      "id": "machine_chest_press", "name": "Machine chest press", "group": "Workout A", "kind": "weighted", "machine": true, "unit": "reps",
       "equipment": "Seated chest press machine",
       "description": "Sit with your back flat against the pad and the handles at mid-chest height. Push the handles straight out until your arms are nearly straight, then let them come back slowly.",
       "cues": ["Adjust the seat so handles line up with mid-chest", "Shoulder blades back against the pad", "Exhale as you push", "Don't let the weights clang between reps"],
@@ -120,7 +120,7 @@
       "userSetsWeek1": true, "suggestedStart": 30
     },
     {
-      "id": "standing_cable_row", "name": "Standing cable row", "group": "Workout A", "kind": "weighted", "unit": "reps",
+      "id": "standing_cable_row", "name": "Standing cable row", "group": "Workout A", "kind": "weighted", "machine": true, "unit": "reps",
       "equipment": "Cable station with a handle at chest height",
       "description": "Face the cable machine, holding the handle(s) with arms straight out, knees soft. Pull your elbows back past your ribs, squeezing your shoulder blades together, then let your arms return slowly.",
       "cues": ["Stand tall, slight bend in the knees", "Pull with your elbows, not your hands", "Squeeze shoulder blades together at the end", "Don't lean back to move the weight"],
@@ -153,7 +153,7 @@
       "video": "", "harderVariation": "Hold a light dumbbell in your hands, or straighten the moving leg further."
     },
     {
-      "id": "leg_press", "name": "Leg press", "group": "Workout B", "kind": "weighted", "unit": "reps",
+      "id": "leg_press", "name": "Leg press", "group": "Workout B", "kind": "weighted", "machine": true, "unit": "reps",
       "equipment": "Leg press machine",
       "description": "Sit in the machine with your feet flat on the platform, hip-width apart. Release the safety, lower the platform by bending your knees toward your chest, then press it back up without locking your knees.",
       "cues": ["Lower back stays against the pad", "Knees track over your toes", "Stop before your hips curl up off the seat", "Exhale as you press; don't lock the knees"],
@@ -162,7 +162,7 @@
       "userSetsWeek1": true, "suggestedStart": 90
     },
     {
-      "id": "assisted_pull_up", "name": "Assisted pull-up", "group": "Workout B", "kind": "assisted", "unit": "reps",
+      "id": "assisted_pull_up", "name": "Assisted pull-up", "group": "Workout B", "kind": "assisted", "machine": true, "unit": "reps",
       "equipment": "Assisted dip/chin machine",
       "description": "Kneel or stand on the machine's platform, which pushes you up and makes the pull-up lighter. Grip the handles, pull your chest toward the bar, then lower slowly. The number you set is the help you get: progress means LESS assistance.",
       "cues": ["Start from a dead hang, shoulders pulled down", "Pull elbows down toward your back pockets", "Lower slowly, about 2–3 seconds", "Step off carefully; the platform springs up"],
@@ -203,7 +203,7 @@
       "video": "", "increment": 5, "bigIncrement": 10, "startLoad": 30
     },
     {
-      "id": "pallof_press", "name": "Pallof press", "group": "Workout B", "kind": "weighted", "unit": "reps", "perSide": true,
+      "id": "pallof_press", "name": "Pallof press", "group": "Workout B", "kind": "weighted", "machine": true, "unit": "reps", "perSide": true,
       "equipment": "Cable station, handle at chest height",
       "description": "Stand side-on to a cable, handle at your chest. Press it straight out and hold, resisting the sideways pull.",
       "cues": ["Feet shoulder-width, knees soft", "Press straight out, pause 2 seconds, bring it back", "Don't let your body twist toward the machine", "Breathe out as you press"],
@@ -292,7 +292,7 @@
       "video": ""
     },
     {
-      "id": "lat_pulldown", "name": "Lat pulldown (or dumbbell row)", "group": "Travel", "kind": "weighted", "unit": "reps",
+      "id": "lat_pulldown", "name": "Lat pulldown (or dumbbell row)", "group": "Travel", "kind": "weighted", "machine": true, "unit": "reps",
       "equipment": "Lat pulldown machine (if there isn't one, do one-arm dumbbell rows)",
       "description": "Sit with your thighs under the pads and grab the bar a little wider than your shoulders. Pull the bar down to your upper chest, leading with your elbows, then let it rise slowly.",
       "cues": ["Lean back only slightly", "Pull elbows down toward your back pockets", "Don't yank with your body"],
@@ -413,7 +413,7 @@
       "video": ""
     },
     {
-      "id": "fast_cable_punch", "name": "Fast cable punch", "group": "Plus: Power", "kind": "weighted", "unit": "reps", "perSide": true,
+      "id": "fast_cable_punch", "name": "Fast cable punch", "group": "Plus: Power", "kind": "weighted", "machine": true, "unit": "reps", "perSide": true,
       "equipment": "Cable station, handle at shoulder height",
       "description": "Stand facing away from the cable in a split stance, handle at your shoulder. Punch it forward quickly, rotating slightly through your hips, then return under control.",
       "cues": ["Light weight; speed matters", "Power starts from your back foot and hips", "Control the return"],
@@ -461,7 +461,7 @@
       "video": "", "increment": 5
     },
     {
-      "id": "triceps_pushdown", "name": "Cable triceps pushdown", "group": "Plus: Arms", "kind": "weighted", "unit": "reps",
+      "id": "triceps_pushdown", "name": "Cable triceps pushdown", "group": "Plus: Arms", "kind": "weighted", "machine": true, "unit": "reps",
       "equipment": "Cable station with a rope or bar at the top",
       "description": "Face the cable machine holding the rope or bar at chest height, elbows at your sides. Push down until your arms are straight, then let it rise back slowly.",
       "cues": ["Elbows pinned to your sides", "Only your forearms move", "Stand tall"],
@@ -469,7 +469,7 @@
       "video": "", "increment": 5
     },
     {
-      "id": "rear_delt_fly", "name": "Rear delt fly machine", "group": "Plus: Arms", "kind": "weighted", "unit": "reps",
+      "id": "rear_delt_fly", "name": "Rear delt fly machine", "group": "Plus: Arms", "kind": "weighted", "machine": true, "unit": "reps",
       "equipment": "Pec deck / rear delt machine (sit facing the pad)",
       "description": "Sit facing the machine's chest pad and grab the handles with arms straight in front. Sweep your arms out wide and back, squeezing between your shoulder blades, then return slowly.",
       "cues": ["Light weight, slow tempo", "Lead with your knuckles", "Shoulders stay down, away from your ears"],

@@ -4,7 +4,7 @@ import type { ExerciseDef, Gym, LiftState, Program, SetLog } from '../src/engine
 import { initialLiftState, platesPerSide, prescribe, roundLoad, updateLiftState, type UpdateContext } from '../src/engine/progression'
 import { gapStage, nextRebuild, nextWorkoutKey, phaseFor, programWeek, sessionsThisWeek, streakWeeks, weekKey, isDeload } from '../src/engine/schedule'
 import { navyBodyFat } from '../src/engine/bodyfat'
-import { buildWorkout, finishWorkout, itemsForMode, switchToExpress } from '../src/engine/session'
+import { buildWorkout, finishWorkout, itemsForMode, liftStateFor, migrateStates, stateKey, switchToExpress } from '../src/engine/session'
 
 const program = programJson as unknown as Program
 const rules = program.rules
@@ -234,13 +234,13 @@ describe('sessions', () => {
     expect(r.session.changes.hex_bar_deadlift.kind).toBe('load')
   })
   it('a 10-day gap: next session loads at ~80% and progression is held', () => {
-    const states = { machine_chest_press: st(100, 12) }
+    const states = { 'machine_chest_press@g': st(100, 12) }
     const stage = gapStage(new Date(2026, 11, 1), new Date(2026, 11, 11), null, rules)
     const w = buildWorkout({ ...base, key: 'A', mode: 'standard', gapStage: stage, states })
     const cp = w.exercises.find(e => e.exerciseId === 'machine_chest_press')!
     expect(cp.sets.find(s => !s.warmup)!.weight).toBe(80)
     for (const ex of w.exercises) ex.sets.forEach(s => (s.done = true))
-    expect(finishWorkout(w, program, gym, states, 2).states.machine_chest_press.load).toBe(100)
+    expect(finishWorkout(w, program, gym, states, 2).states['machine_chest_press@g'].load).toBe(100)
   })
 })
 
@@ -250,5 +250,45 @@ describe('US Navy body fat', () => {
   })
   it('rejects waist <= neck', () => {
     expect(() => navyBodyFat(37, 37, 179)).toThrow()
+  })
+})
+
+describe('per-gym machine weights', () => {
+  const other: Gym = { id: 'hotel', name: 'Hotel', hexBarWeight: 45 }
+  const base = { program, week: 1, phase: learn, deload: false, gapStage: null, restSeconds: 75, now: 1 }
+  it('machines are keyed per gym; dumbbells and the hex bar are shared', () => {
+    expect(stateKey(def('leg_press'), 'g')).toBe('leg_press@g')
+    expect(stateKey(def('assisted_pull_up'), 'g')).toBe('assisted_pull_up@g')
+    expect(stateKey(def('goblet_squat_to_bench'), 'g')).toBe('goblet_squat_to_bench')
+    expect(stateKey(def('hex_bar_deadlift'), 'g')).toBe('hex_bar_deadlift')
+  })
+  it('finishing at one gym leaves the other gym\'s machine weights alone', () => {
+    const states = { 'leg_press@g': st(150, 12), 'leg_press@hotel': st(100, 12) }
+    const w = buildWorkout({ ...base, key: 'B', mode: 'standard', gym, states })
+    for (const ex of w.exercises) ex.sets.forEach(s => (s.done = true))
+    const r = finishWorkout(w, program, gym, states, 2)
+    expect(r.states['leg_press@g'].load).toBe(160)
+    expect(r.states['leg_press@hotel'].load).toBe(100)
+  })
+  it('a new gym asks for the machine weight, suggesting the one used elsewhere', () => {
+    const states = { 'leg_press@g': st(150, 11), goblet_squat_to_bench: st(30, 11) }
+    const w = buildWorkout({ ...base, key: 'B', mode: 'standard', gym: other, states })
+    const lp = w.exercises.find(e => e.exerciseId === 'leg_press')!
+    expect(lp.needsWeightPick).toBe(true)
+    expect(lp.sets.find(s => !s.warmup)!.weight).toBe(150)
+    expect(liftStateFor(states, def('goblet_squat_to_bench'), program.workouts.A.items[3], other).load).toBe(30)
+    // After the session the picked weight is saved for the new gym only, without the suggestion.
+    for (const ex of w.exercises) ex.sets.forEach(s => { s.done = true; if (ex.exerciseId === 'leg_press' && !s.warmup) s.weight = 120 })
+    const r = finishWorkout(w, program, other, states, 2)
+    expect(r.states['leg_press@hotel']).toMatchObject({ load: 120, startLoad: 120 })
+    expect('suggest' in r.states['leg_press@hotel']).toBe(false)
+    expect(r.states['leg_press@g'].load).toBe(150)
+  })
+  it('moves weights saved before per-gym tracking to the current gym', () => {
+    const m = migrateStates({ leg_press: st(150, 10), farmer_carry: st(35, 40) }, program, 'sbcc')!
+    expect(m['leg_press@sbcc'].load).toBe(150)
+    expect(m.leg_press).toBeUndefined()
+    expect(m.farmer_carry.load).toBe(35)
+    expect(migrateStates(m, program, 'sbcc')).toBeNull()
   })
 })

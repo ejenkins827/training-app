@@ -18,6 +18,8 @@ export interface ExerciseDef {
   perSide?: boolean
   warmup?: boolean
   main?: boolean
+  /** Machine / cable weights differ between gyms, so they're remembered per gym. */
+  machine?: boolean
   increment?: number
   bigIncrement?: number
   startLoad?: number
@@ -85,6 +87,8 @@ export interface LiftState {
   hardStreak: number
   /** First working load ever recorded, for "up X lb since you started". */
   startLoad: number | null
+  /** Suggested first weight when this gym hasn't been used yet (from another gym). Not persisted. */
+  suggest?: number | null
 }
 
 export interface SetLog {

@@ -157,3 +157,9 @@ li { margin: 4px 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .confetti { display: none; }
 }
+
+.gympick { display: flex; flex-direction: column; gap: 8px; }
+.gymbtn { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 10px 16px; border-radius: var(--r); border: 1px solid var(--line); background: var(--card); font-weight: 700; }
+.gymopt { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); font-weight: 600; text-align: left; }
+.gymopt.on { border-color: var(--acc); color: var(--acc); }
+.secondary:disabled { opacity: .4; }

@@ -44,8 +44,35 @@ export function itemFor(program: Program, key: WorkoutKey, exerciseId: string): 
   return item
 }
 
+/** Storage key for an exercise's progression: machine exercises are kept per gym. */
+export function stateKey(def: ExerciseDef, gymId: string): string {
+  return def.machine ? `${def.id}@${gymId}` : def.id
+}
+
 export function liftStateFor(states: Record<string, LiftState>, def: ExerciseDef, item: WorkoutItem, gym: Gym): LiftState {
-  return states[def.id] ?? initialLiftState(def, item, gym)
+  const own = states[stateKey(def, gym.id)]
+  if (own) return own
+  const init = initialLiftState(def, item, gym)
+  if (def.machine) {
+    // New gym for this machine: you pick the weight, starting from what you use elsewhere.
+    const other = Object.entries(states).find(([k, v]) => k.startsWith(`${def.id}@`) && v.load !== null)
+    return { ...init, load: null, startLoad: null, suggest: other ? other[1].load : null }
+  }
+  return init
+}
+
+/** One-time move of machine weights saved before per-gym tracking to the given gym. */
+export function migrateStates(states: Record<string, LiftState>, program: Program, gymId: string): Record<string, LiftState> | null {
+  let changed = false
+  const next = { ...states }
+  for (const def of program.exercises) {
+    if (!def.machine || !(def.id in next)) continue
+    const key = stateKey(def, gymId)
+    if (!(key in next)) next[key] = next[def.id]
+    delete next[def.id]
+    changed = true
+  }
+  return changed ? next : null
 }
 
 /** Which items a session of this mode contains. */
@@ -140,7 +167,7 @@ export function finishWorkout(w: ActiveWorkout, program: Program, gym: Gym, stat
     const item = itemFor(program, w.key, ex.exerciseId)
     const cur = liftStateFor(states, def, item, gym)
     const r = updateLiftState(def, cur, ex.skipped ? [] : ex.sets, ex.flags, { rules: program.rules, gym, range: ex.range, plannedWorkingSets: ex.plannedWorkingSets, hold })
-    next[def.id] = r.state
+    next[stateKey(def, gym.id)] = r.state
     changes[def.id] = r.change
   }
   return {

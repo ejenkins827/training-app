@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import programJson from './data/program.json'
 import type { Effort, ExerciseDef, Flag, Gym, Mode, Program, Settings, Walk, WorkoutKey } from './engine/types'
-import { buildWorkout, estimateMinutes, exerciseMap, finishWorkout, switchToExpress, type ActiveWorkout, type CompletedSession } from './engine/session'
+import { buildWorkout, estimateMinutes, exerciseMap, finishWorkout, migrateStates, stateKey, switchToExpress, type ActiveWorkout, type CompletedSession } from './engine/session'
 import { gapStage, isDeload, nextRebuild, nextWorkoutKey, phaseFor, programWeek, sessionsThisWeek, streakWeeks, daysBetween } from './engine/schedule'
 import { loadBase, platesPerSide } from './engine/progression'
 import { addSession, addWalk, deleteWalk, exportJSON, importJSON, loadAll, saveKV, type AppData } from './store'
@@ -19,6 +19,8 @@ export function App() {
 
   useEffect(() => {
     loadAll().then(d => {
+      const moved = migrateStates(d.states, program, d.settings.activeGymId)
+      if (moved) { d.states = moved; saveKV('states', moved) }
       setData(d)
       if (d.active) setScreen({ name: 'workout' })
     })
@@ -130,6 +132,8 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
         </div>
       </section>
 
+      {!data.active && <GymPicker settings={data.settings} gym={gym} onChange={settings => update({ settings })} />}
+
       {data.active ? (
         <button class="start" onClick={() => go({ name: 'workout' })}>
           <span class="start-title">Resume {program.workouts[data.active.key].name}</span>
@@ -138,7 +142,7 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
       ) : (
         <button class="start" onClick={() => start('standard')}>
           <span class="start-title">Start {program.workouts[c.key].name}</span>
-          <span class="start-sub">{preview.exercises.length} exercises · ~{minutes} min · {gym.name}</span>
+          <span class="start-sub">{preview.exercises.length} exercises · ~{minutes} min</span>
         </button>
       )}
 
@@ -159,6 +163,42 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
         }}>Undo</button>
       </div>}
     </main>
+  )
+}
+
+function GymPicker({ settings, gym, onChange }: { settings: Settings; gym: Gym; onChange: (s: Settings) => void }) {
+  const [open, setOpen] = useState(false)
+  const [name, setName] = useState('')
+  const add = () => {
+    const n = name.trim()
+    if (!n) return
+    const id = `g${Date.now()}`
+    onChange({ ...settings, gyms: [...settings.gyms, { id, name: n, hexBarWeight: 45 }], activeGymId: id })
+    setName('')
+    setOpen(false)
+  }
+  return (
+    <div class="gympick">
+      <button class="gymbtn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>📍 {gym.name}</span><span class="muted">{open ? 'Close' : 'Change'}</span>
+      </button>
+      {open && (
+        <div class="sheet">
+          {settings.gyms.map(g => (
+            <button class={`gymopt ${g.id === gym.id ? 'on' : ''}`} aria-pressed={g.id === gym.id}
+              onClick={() => { onChange({ ...settings, activeGymId: g.id }); setOpen(false) }}>
+              <span>{g.name}</span>{g.id === gym.id && <span>✓</span>}
+            </button>
+          ))}
+          <div class="row gap">
+            <input class="text" placeholder="New gym name" value={name} aria-label="New gym name"
+              onInput={e => setName((e.target as HTMLInputElement).value)} onKeyDown={e => e.key === 'Enter' && add()} />
+            <button class="secondary" disabled={!name.trim()} onClick={add}>Add</button>
+          </div>
+          <p class="muted small">Machine and cable weights are remembered separately at each gym. Dumbbells and carries are shared.</p>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -365,7 +405,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
           </div>
         )}
         {ex.needsWeightPick && !ex.sets.some(s => s.done && !s.warmup) && (
-          <div class="banner">First time: pick a light weight you could lift about 15 times. Adjust with − / +. The app remembers it.</div>
+          <div class="banner">First time on this machine here: pick a weight you could lift about 15 times. Adjust with − / +. The app remembers it for this gym.</div>
         )}
 
       </section>
@@ -461,7 +501,7 @@ function DoneScreen({ session, data, gym, update, onDone }: { session: Completed
   const sets = session.exercises.reduce((n, e) => n + e.sets.filter(s => s.done && !s.warmup).length, 0)
   const rows = session.exercises.map(e => ({ def: defs.get(e.exerciseId)!, change: session.changes[e.exerciseId], plan: e })).filter(r => r.change && r.change.kind !== 'skipped')
   const progress = rows.map(({ def }) => {
-    const st = data.states[def.id]
+    const st = data.states[stateKey(def, session.gymId)]
     if (!st || st.load === null || st.startLoad === null || st.load === st.startLoad) return null
     const d = st.load - st.startLoad
     if (def.kind === 'assisted') return d < 0 ? `${def.name}: assistance down ${-d} lb since you started` : null
@@ -470,7 +510,8 @@ function DoneScreen({ session, data, gym, update, onDone }: { session: Completed
 
   const acceptJump = (id: string) => {
     const j = session.changes[id].bigJump!
-    update({ states: { ...data.states, [id]: { ...data.states[id], load: j.load, target: j.target } } })
+    const key = stateKey(defs.get(id)!, session.gymId)
+    update({ states: { ...data.states, [key]: { ...data.states[key], load: j.load, target: j.target } } })
     setAccepted([...accepted, id])
   }
 

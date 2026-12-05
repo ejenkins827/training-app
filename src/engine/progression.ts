@@ -67,7 +67,7 @@ export function prescribe(def: ExerciseDef, item: WorkoutItem, state: LiftState,
   const range = repRangeFor(def, item, ctx.phase)
   const target = clamp(state.target, range[0], range[1])
   const needsWeightPick = def.kind !== 'bodyweight' && state.load === null
-  let load: number | null = def.kind === 'bodyweight' ? null : state.load ?? def.suggestedStart ?? def.startLoad ?? 0
+  let load: number | null = def.kind === 'bodyweight' ? null : state.load ?? state.suggest ?? def.suggestedStart ?? def.startLoad ?? 0
 
   let factor = 1
   if (ctx.gapStage !== null) factor = Math.min(factor, rules.gapFactors[ctx.gapStage] ?? 1)
@@ -122,13 +122,14 @@ function harder(load: number, inc: number, def: ExerciseDef): number {
 export function updateLiftState(def: ExerciseDef, state: LiftState, sets: SetLog[], flags: Flag[], ctx: UpdateContext): { state: LiftState; change: Change } {
   const { rules, gym, range } = ctx
   const working = sets.filter(s => !s.warmup && s.done)
-  const s: LiftState = { ...state, target: clamp(state.target, range[0], range[1]) }
+  const { suggest: _omit, ...rest } = state
+  const s: LiftState = { ...rest, target: clamp(state.target, range[0], range[1]) }
   const mk = (kind: ChangeKind, message: string, extra: Partial<Change> = {}): { state: LiftState; change: Change } => ({
     state: s,
     change: { kind, fromLoad: state.load, toLoad: s.load, fromTarget: state.target, toTarget: s.target, message, ...extra }
   })
 
-  if (working.length === 0) return { state, change: { kind: 'skipped', fromLoad: state.load, toLoad: state.load, fromTarget: state.target, toTarget: state.target, message: 'Skipped' } }
+  if (working.length === 0) return { state: { ...s, target: state.target }, change: { kind: 'skipped', fromLoad: state.load, toLoad: state.load, fromTarget: state.target, toTarget: state.target, message: 'Skipped' } }
 
   // Adopt the weight actually used (first session, or a manual adjustment on a normal day).
   if (def.kind !== 'bodyweight') {
