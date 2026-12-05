@@ -6,6 +6,12 @@ import { programWeek, phaseFor, sessionsThisWeek, streakWeeks, weekKey } from '.
 import type { ExercisePlan } from './progression'
 import type { ExerciseDef, Flag, Program, Walk } from './types'
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** Unambiguous GDocP-style date: 05-Dec-2026. */
+export function gdpDate(d: Date): string {
+  return `${String(d.getDate()).padStart(2, '0')}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`
+}
+
 const FLAG_LABEL: Record<Flag, string> = {
   too_easy: 'Too easy', too_hard: 'Too hard', confusing: 'Confusing', too_long: 'Took too long', pain: 'Pain'
 }
@@ -89,7 +95,7 @@ export function sessionShareText(s: CompletedSession, c: ShareContext): string {
   const defs = exerciseMap(c.program)
   const mins = Math.max(1, Math.round((s.finishedAt - s.startedAt) / 60000))
   const sets = s.exercises.reduce((n, e) => n + e.sets.filter(x => x.done && !x.warmup).length, 0)
-  const lines = [`Hey ${c.name} 👋`, '', headline(s, c.program), `${mins} min · ${sets} sets${isGymSession(s) ? ` · week ${s.week}` : ''}`, '', ...exerciseLines(s, c.program), '']
+  const lines = [`Hey ${c.name} 👋`, '', headline(s, c.program), `${gdpDate(new Date(s.startedAt))} · ${mins} min · ${sets} sets${isGymSession(s) ? ` · week ${s.week}` : ''}`, '', ...exerciseLines(s, c.program), '']
   const ups = Object.entries(s.changes).filter(([, ch]) => ch.kind === 'load')
   for (const [id, ch] of ups) lines.push(`📈 ${defs.get(id)?.name}: ${loadText(ch, defs.get(id)?.kind === 'assisted')} next time`)
   const reps = Object.values(s.changes).filter(ch => ch.kind === 'reps').length
@@ -111,10 +117,12 @@ export function weeklyShareText(weekOf: Date, c: ShareContext): string {
   const walks = c.walks.filter(w => weekKey(new Date(w.at)) === key)
   const walkMin = walks.reduce((n, w) => n + w.minutes, 0)
   const [y, m, d] = key.split('-').map(Number)
-  const monday = new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  const monday = new Date(y, m - 1, d)
+  const sunday = new Date(y, m - 1, d + 6)
   const isThisWeek = key === weekKey(c.now)
+  const range = `${gdpDate(monday)} to ${gdpDate(sunday)}`
 
-  const lines = [`Hey ${c.name} 👋`, '', `📅 My week of ${monday}${isThisWeek ? ' (so far)' : ''}`]
+  const lines = [`Hey ${c.name} 👋`, '', isThisWeek ? `📅 This week (${range}), so far` : `📅 Last week (${range})`]
   const kinds = gym.map(s => s.key + (s.mode === 'express' ? ' express' : s.mode === 'light' ? ' light' : '')).join(', ')
   lines.push(`🏋️ Gym: ${gym.length} of 3${gym.length >= 3 ? ' ✅' : ''}${kinds ? ` (${kinds})` : ''}`)
   const extras = [home && `🏠 Home: ${home}`, bonus && `✨ Bonus: ${bonus}`, walks.length && `🐕 Walks: ${walks.length} (${walkMin} min)`].filter(Boolean)
@@ -122,7 +130,8 @@ export function weeklyShareText(weekOf: Date, c: ShareContext): string {
 
   // Each gym session with weights and reps.
   for (const s of [...gym].sort((a, b) => a.startedAt - b.startedAt)) {
-    const day = new Date(s.startedAt).toLocaleDateString('en-US', { weekday: 'short' })
+    const at = new Date(s.startedAt)
+    const day = `${at.toLocaleDateString('en-US', { weekday: 'short' })} ${gdpDate(at)}`
     lines.push('', `${day} · ${workoutDef(c.program, s.key).name}${s.mode === 'express' ? ' (Express)' : s.mode === 'light' ? ' (lighter)' : ''}`, ...exerciseLines(s, c.program))
   }
 

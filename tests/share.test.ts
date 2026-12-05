@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import programJson from '../src/data/program.json'
 import type { Gym, Program } from '../src/engine/types'
 import { buildWorkout, finishWorkout, type CompletedSession } from '../src/engine/session'
-import { exerciseLine, sessionShareText, weeklyShareText, weekToShare } from '../src/engine/share'
+import { exerciseLine, gdpDate, sessionShareText, weeklyShareText, weekToShare } from '../src/engine/share'
 
 const program = programJson as unknown as Program
 const gym: Gym = { id: 'g', name: 'Test', hexBarWeight: 45 }
@@ -28,6 +28,7 @@ describe('share messages', () => {
     const t = sessionShareText(a, ctx)
     console.log('\n' + t + '\n')
     expect(t).toContain('Hey hype man')
+    expect(t).toContain('07-Dec-2026 · 52 min · 17 sets')
     expect(t).toContain('Hex bar deadlift: 65 lb × 8, 8, 8 (1 hard)')
     expect(t).toContain('Machine chest press: 30 lb × 10, 10, 10')
     expect(t).toContain('Farmer carry: 30 lb × 40, 40, 40 m, each hand')
@@ -39,10 +40,10 @@ describe('share messages', () => {
   it('weekly: counts, each session, what went up and coach notes', () => {
     const t = weeklyShareText(ctx.now, ctx)
     console.log('\n' + t + '\n')
-    expect(t).toContain('My week of Dec 7 (so far)')
+    expect(t).toContain('This week (07-Dec-2026 to 13-Dec-2026), so far')
     expect(t).toContain('Gym: 1 of 3 (A)')
     expect(t).toContain('Walks: 1 (25 min)')
-    expect(t).toContain('Mon · Workout A')
+    expect(t).toContain('Mon 07-Dec-2026 · Workout A')
     expect(t).toContain('• Farmer carry: 30→35 lb')
     expect(t).toContain('program week 1 (Learn)')
   })
@@ -64,5 +65,11 @@ describe('share messages', () => {
     const nextMon = new Date(2026, 11, 14, 8)
     expect(weekToShare({ ...ctx, now: nextMon }).getDate()).toBe(7)
     expect(weekToShare(ctx)).toBe(ctx.now)
+    const last = weeklyShareText(weekToShare({ ...ctx, now: nextMon }), { ...ctx, now: nextMon })
+    expect(last).toContain('Last week (07-Dec-2026 to 13-Dec-2026)')
+  })
+  it('formats dates as DD-MMM-YYYY', () => {
+    expect(gdpDate(new Date(2026, 0, 5))).toBe('05-Jan-2026')
+    expect(gdpDate(new Date(2026, 10, 30))).toBe('30-Nov-2026')
   })
 })
