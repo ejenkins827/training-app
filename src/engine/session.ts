@@ -1,5 +1,5 @@
 import { initialLiftState, prescribe, updateLiftState, type Change, type ExercisePlan } from './progression'
-import type { ExerciseDef, Gym, LiftState, Mode, Phase, Program, WorkoutItem, WorkoutKey } from './types'
+import type { ExerciseDef, Gym, LiftState, Mode, Phase, Program, WorkoutDef, WorkoutItem, WorkoutKey } from './types'
 
 export interface ActiveWorkout {
   id: string
@@ -36,7 +36,14 @@ export interface CompletedSession {
 
 /** Gym sessions (A/B) drive rotation, the weekly 3, program weeks and the gap rule. Home sessions only feed the streak. */
 export function isGymSession(s: { key: WorkoutKey }): boolean {
-  return s.key !== 'H'
+  return s.key === 'A' || s.key === 'B'
+}
+
+/** A, B, home or a bonus module. */
+export function workoutDef(program: Program, key: WorkoutKey): WorkoutDef {
+  const d = (program.workouts as Record<string, WorkoutDef>)[key] ?? program.plusModules.find(m => m.id === key)
+  if (!d) throw new Error(`Unknown workout ${key}`)
+  return d
 }
 
 export function exerciseMap(program: Program): Map<string, ExerciseDef> {
@@ -44,7 +51,7 @@ export function exerciseMap(program: Program): Map<string, ExerciseDef> {
 }
 
 export function itemFor(program: Program, key: WorkoutKey, exerciseId: string): WorkoutItem {
-  const item = program.workouts[key].items.find(i => i.exercise === exerciseId)
+  const item = workoutDef(program, key).items.find(i => i.exercise === exerciseId)
   if (!item) throw new Error(`${exerciseId} not in workout ${key}`)
   return item
 }
@@ -82,7 +89,7 @@ export function migrateStates(states: Record<string, LiftState>, program: Progra
 
 /** Which items a session of this mode contains. */
 export function itemsForMode(program: Program, key: WorkoutKey, mode: Mode): WorkoutItem[] {
-  const all = program.workouts[key].items
+  const all = workoutDef(program, key).items
   if (mode !== 'express') return all
   const defs = exerciseMap(program)
   const first = all.slice(0, program.express.firstExercises)
@@ -125,7 +132,7 @@ export function buildWorkout(c: BuildContext): ActiveWorkout {
     phaseName: c.phase.name,
     deload: c.deload,
     gapStage: c.gapStage,
-    restSeconds: c.key === 'H' ? c.program.rules.homeRestSeconds : c.mode === 'express' ? c.program.rules.expressRestSeconds : c.restSeconds,
+    restSeconds: !isGymSession(c) ? c.program.rules.homeRestSeconds : c.mode === 'express' ? c.program.rules.expressRestSeconds : c.restSeconds,
     exercises,
     cursor: 0,
     restEndsAt: null

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import programJson from './data/program.json'
 import type { Effort, ExerciseDef, Flag, Gym, Mode, Program, Settings, Walk, WorkoutKey } from './engine/types'
-import { buildWorkout, estimateMinutes, exerciseMap, finishWorkout, isGymSession, migrateStates, stateKey, switchToExpress, type ActiveWorkout, type CompletedSession } from './engine/session'
+import { buildWorkout, estimateMinutes, exerciseMap, finishWorkout, isGymSession, migrateStates, stateKey, switchToExpress, workoutDef, type ActiveWorkout, type CompletedSession } from './engine/session'
 import { gapStage, isDeload, nextRebuild, nextWorkoutKey, phaseFor, programWeek, sessionsThisWeek, streakWeeks, daysBetween } from './engine/schedule'
 import { loadBase, platesPerSide } from './engine/progression'
 import { addSession, addWalk, deleteWalk, exportJSON, importJSON, loadAll, saveKV, type AppData } from './store'
@@ -40,15 +40,25 @@ export function App() {
     const { states, session } = finishWorkout(w, program, gym, data.states, now)
     addSession(session)
     setData(prev => ({ ...prev!, sessions: [...prev!.sessions, session] }))
-    const meta = w.key === 'H' ? data.meta : { ...data.meta, rebuildNext: nextRebuild(w.gapStage, program.rules) }
+    const meta = !isGymSession(w) ? data.meta : { ...data.meta, rebuildNext: nextRebuild(w.gapStage, program.rules) }
     update({ states, active: null, meta })
     if (data.settings.sound) sounds.finish()
     setScreen({ name: 'done', session })
   }
 
+  /** Start a home or bonus session (not part of the A/B rotation). */
+  const startExtra = (key: string) => {
+    const c = planContext(data, new Date())
+    update({ active: buildWorkout({
+      program, key, mode: 'standard', gym, week: c.week, phase: c.phase, deload: false, gapStage: null,
+      restSeconds: data.settings.restSeconds, states: data.states, now: Date.now()
+    }) })
+    setScreen({ name: 'workout' })
+  }
+
   return (
     <div class="app" onPointerDown={unlockAudio}>
-      {screen.name === 'home' && <Home data={data} gym={gym} update={update} setData={setData} go={setScreen} />}
+      {screen.name === 'home' && <Home data={data} gym={gym} update={update} setData={setData} go={setScreen} startExtra={startExtra} />}
       {screen.name === 'workout' && data.active && (
         <WorkoutScreen
           w={data.active}
@@ -61,8 +71,8 @@ export function App() {
           openLibrary={id => setScreen({ name: 'library', id })}
         />
       )}
-      {screen.name === 'workout' && !data.active && <Home data={data} gym={gym} update={update} setData={setData} go={setScreen} />}
-      {screen.name === 'done' && <DoneScreen session={screen.session} data={data} gym={gym} update={update} onDone={() => setScreen({ name: 'home' })} />}
+      {screen.name === 'workout' && !data.active && <Home data={data} gym={gym} update={update} setData={setData} go={setScreen} startExtra={startExtra} />}
+      {screen.name === 'done' && <DoneScreen session={screen.session} data={data} gym={gym} update={update} onDone={() => setScreen({ name: 'home' })} startExtra={startExtra} />}
       {screen.name === 'library' && <Library program={program} initialId={screen.id} onBack={() => setScreen(data.active ? { name: 'workout' } : { name: 'home' })} />}
       {screen.name === 'settings' && <SettingsScreen data={data} update={update} onBack={() => setScreen({ name: 'home' })} />}
     </div>
@@ -113,10 +123,11 @@ function planContext(data: AppData, now: Date) {
   return { dates, last, week, phase, deload: isDeload(week, program.rules), stage, key: nextWorkoutKey(last?.key ?? null) as WorkoutKey }
 }
 
-function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; update: (p: Partial<AppData>) => void; setData: (f: (d: AppData | null) => AppData | null) => void; go: (s: Screen) => void }) {
+function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; gym: Gym; update: (p: Partial<AppData>) => void; setData: (f: (d: AppData | null) => AppData | null) => void; go: (s: Screen) => void; startExtra: (key: string) => void }) {
   const now = new Date()
   const c = planContext(data, now)
   const [walkOpen, setWalkOpen] = useState(false)
+  const [bonusOpen, setBonusOpen] = useState(false)
   const [toast, setToast] = useState('')
 
   const make = (mode: Mode) => buildWorkout({
@@ -130,17 +141,12 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
     update({ active: make(mode) })
     go({ name: 'workout' })
   }
-  const startHome = () => {
-    update({ active: buildWorkout({
-      program, key: 'H', mode: 'standard', gym, week: c.week, phase: c.phase, deload: false, gapStage: null,
-      restSeconds: data.settings.restSeconds, states: data.states, now: Date.now()
-    }) })
-    go({ name: 'workout' })
-  }
 
   const thisWeek = sessionsThisWeek(c.dates, now)
   const activity = [...data.sessions.map(s => new Date(s.startedAt)), ...data.walks.map(w => new Date(w.at))]
-  const homeThisWeek = data.sessions.filter(s => s.key === 'H' && sessionsThisWeek([new Date(s.startedAt)], now) === 1).length
+  const extrasThisWeek = data.sessions.filter(s => !isGymSession(s) && sessionsThisWeek([new Date(s.startedAt)], now) === 1)
+  const homeThisWeek = extrasThisWeek.filter(s => s.key === 'H').length
+  const bonusThisWeek = extrasThisWeek.length - homeThisWeek
   const streak = streakWeeks(activity, now)
   const walksThisWeek = data.walks.filter(w => sessionsThisWeek([new Date(w.at)], now) === 1)
   const daysAway = c.last ? daysBetween(new Date(c.last.startedAt), now) : 0
@@ -172,7 +178,7 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
         <Ring value={thisWeek} target={3} />
         <div>
           <div class="big">{thisWeek >= 3 ? 'Week done, icon! 🌈' : `${thisWeek} of 3 this week`}</div>
-          <div class="muted">{streak > 0 ? `${streak}-week streak` : 'Any session or walk starts a streak ✨'}{homeThisWeek ? ` · ${homeThisWeek} home` : ''}{walksThisWeek.length ? ` · ${walksThisWeek.length} walk${walksThisWeek.length > 1 ? 's' : ''}` : ''}</div>
+          <div class="muted">{streak > 0 ? `${streak}-week streak` : 'Any session or walk starts a streak ✨'}{homeThisWeek ? ` · ${homeThisWeek} home` : ''}{bonusThisWeek ? ` · ${bonusThisWeek} bonus` : ''}{walksThisWeek.length ? ` · ${walksThisWeek.length} walk${walksThisWeek.length > 1 ? 's' : ''}` : ''}</div>
         </div>
       </section>
 
@@ -180,12 +186,12 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
 
       {data.active ? (
         <button class="start" onClick={() => go({ name: 'workout' })}>
-          <span class="start-title">Resume {program.workouts[data.active.key].name}</span>
+          <span class="start-title">Resume {workoutDef(program, data.active.key).name}</span>
           <span class="start-sub">Pick up where you left off</span>
         </button>
       ) : (
         <button class="start" onClick={() => start('standard')}>
-          <span class="start-title">Start {program.workouts[c.key].name}</span>
+          <span class="start-title">Start {workoutDef(program, c.key).name}</span>
           <span class="start-sub">{preview.exercises.length} exercises · ~{minutes} min</span>
         </button>
       )}
@@ -198,9 +204,11 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
       )}
 
       <div class="row gap wrap">
-        {!data.active && <button class="secondary grow" onClick={startHome}>🏠 Home workout</button>}
+        {!data.active && <button class="secondary grow" onClick={() => startExtra('H')}>🏠 Home workout</button>}
         <button class="secondary grow" onClick={() => setWalkOpen(true)}>🐕 Log dog walk</button>
       </div>
+      {!data.active && <button class="secondary" aria-expanded={bonusOpen} onClick={() => setBonusOpen(!bonusOpen)}>✨ Bonus modules (~10 min)</button>}
+      {bonusOpen && <BonusPicker week={c.week} onPick={startExtra} />}
       {walkOpen && <WalkSheet last={data.walks[data.walks.length - 1]} onSave={logWalk} onClose={() => setWalkOpen(false)} />}
       {toast && <div class="toast" role="status">{toast}{' '}
         <button class="link" onClick={() => {
@@ -245,6 +253,23 @@ function GymPicker({ settings, gym, onChange }: { settings: Settings; gym: Gym; 
           <p class="muted small">Machine and cable weights are remembered separately at each gym. Dumbbells and carries are shared.</p>
         </div>
       )}
+    </div>
+  )
+}
+
+function BonusPicker({ week, onPick }: { week: number; onPick: (id: string) => void }) {
+  return (
+    <div class="sheet bonus">
+      {program.plusModules.map(m => {
+        const locked = week < m.unlockWeek
+        return (
+          <button class="gymopt" disabled={locked} onClick={() => onPick(m.id)}>
+            <span><strong>{m.name}</strong>{m.suggested && <span class="tag">Start here</span>}</span>
+            <span class="muted small">{locked ? `Unlocks week ${m.unlockWeek}` : `~${m.minutes} min`}</span>
+          </button>
+        )
+      })}
+      <p class="muted small">Bonus sessions keep your streak going. They don't count toward the 3 gym sessions or change your A/B weights.</p>
     </div>
   )
 }
@@ -409,7 +434,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
     <main class="workout">
       <header class="topbar">
         <div>
-          <div class="title">{program.workouts[w.key].name}{w.mode === 'express' ? ' · Express' : w.mode === 'light' ? ' · Lighter' : ''}</div>
+          <div class="title">{workoutDef(program, w.key).name}{w.mode === 'express' ? ' · Express' : w.mode === 'light' ? ' · Lighter' : ''}</div>
           <div class="dots" aria-label={`Exercise ${w.cursor + 1} of ${w.exercises.length}`}>
             {w.exercises.map((e, i) => <span class={`dot ${i === w.cursor ? 'cur' : ''} ${e.skipped || e.sets.every(s => s.done) ? 'done' : ''}`} />)}
           </div>
@@ -419,7 +444,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
 
       {menu && (
         <div class="sheet">
-          {w.mode !== 'express' && w.key !== 'H' && <button class="secondary" onClick={() => { save(switchToExpress(w, program)); setMenu(false) }}>⚡ Switch to Express</button>}
+          {w.mode !== 'express' && isGymSession(w) && <button class="secondary" onClick={() => { save(switchToExpress(w, program)); setMenu(false) }}>⚡ Switch to Express</button>}
           <button class="secondary" onClick={() => { setMenu(false); finish(w) }}>Finish now and save</button>
           <button class="secondary danger" onClick={() => { if (confirm('Discard this workout? Nothing will be saved.')) abandon() }}>Discard workout</button>
           <button class="link" onClick={() => setMenu(false)}>Close</button>
@@ -429,7 +454,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
       {w.cursor === 0 && !ex.sets.some(s => s.done) && !data.settings.mriCleared && (
         <div class="banner">Today's effort: RPE {rpe}. Stop each set with 2–3 reps left in the tank. Exhale on the effort, and never hold your breath.</div>
       )}
-      {w.cursor === 0 && !ex.sets.some(s => s.done) && w.key === 'H' && <div class="banner good">{program.workouts.H.note}</div>}
+      {w.cursor === 0 && !ex.sets.some(s => s.done) && !isGymSession(w) && workoutDef(program, w.key).note && <div class="banner good">{workoutDef(program, w.key).note}</div>}
       {w.cursor === 0 && !ex.sets.some(s => s.done) && w.gapStage !== null && <div class="banner good">Easing back in: weights at {Math.round((program.rules.gapFactors[w.gapStage] ?? 1) * 100)}% today.</div>}
 
       <section class="card">
@@ -548,7 +573,7 @@ function Stepper({ label, value, step, min, onChange }: { label: string; value: 
 
 /* ---------------- Done ---------------- */
 
-function DoneScreen({ session, data, gym, update, onDone }: { session: CompletedSession; data: AppData; gym: Gym; update: (p: Partial<AppData>) => void; onDone: () => void }) {
+function DoneScreen({ session, data, gym, update, onDone, startExtra }: { session: CompletedSession; data: AppData; gym: Gym; update: (p: Partial<AppData>) => void; onDone: () => void; startExtra: (key: string) => void }) {
   const [accepted, setAccepted] = useState<string[]>([])
   const mins = Math.max(1, Math.round((session.finishedAt - session.startedAt) / 60000))
   const sets = session.exercises.reduce((n, e) => n + e.sets.filter(s => s.done && !s.warmup).length, 0)
@@ -571,7 +596,7 @@ function DoneScreen({ session, data, gym, update, onDone }: { session: Completed
   return (
     <main class="done">
       <div class="confetti" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i style={`--i:${i}`} />)}</div>
-      <h1>{program.workouts[session.key].name} done! 🎉</h1>
+      <h1>{workoutDef(program, session.key).name} done! 🎉</h1>
       <p class="cheer">{pick(DONE_LINES, session.finishedAt)}</p>
       <p class="muted">{mins} min · {sets} working sets · {session.key === 'H' ? 'Home' : gym.name}</p>
 
@@ -594,7 +619,12 @@ function DoneScreen({ session, data, gym, update, onDone }: { session: Completed
           ))}
         </ul>
       </section>}
-      <p class="muted center">Plus modules (balance, mobility…) are coming in a later version.</p>
+      {isGymSession(session) && (
+        <section class="card">
+          <h2>Got 10 more minutes? ✨</h2>
+          <BonusPicker week={session.week} onPick={startExtra} />
+        </section>
+      )}
       <button class="primary huge" onClick={onDone}>Done</button>
     </main>
   )

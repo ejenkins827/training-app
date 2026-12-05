@@ -173,7 +173,7 @@ export function updateLiftState(def: ExerciseDef, state: LiftState, sets: SetLog
   const tooEasy = flags.includes('too_easy')
   const bigInc = def.bigIncrement ?? inc * 2
   if (s.target < range[1]) {
-    s.target += 1
+    s.target = Math.min(range[1], s.target + (def.unit === 's' ? 5 : 1))
     const bigJump = tooEasy && s.load !== null && def.kind !== 'bodyweight' ? { load: harder(s.load, inc, def), target: range[0] } : undefined
     return mk('reps', `Next time: ${s.target} reps`, { bigJump })
   }

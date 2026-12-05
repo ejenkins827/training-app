@@ -20,7 +20,9 @@ Updates arrive automatically the next time you open the app with a connection.
 - Workout: pre-filled weight and reps, warm-up set, rest timer (sound at the end), Easy/Right/Hard per set, coach-feedback flags per exercise, Switch to Express any time, and resume after closing the app.
 - Progression engine (below), exercise library with plain-language descriptions, per-gym hex bar weight, MRI-cleared toggle, safety card, JSON export and import.
 
-Coming next, in order: daily check-in, measurements and body fat, progress charts, weekly share summary, Plus modules, travel mode, reminders, rowing picker, photos, week-12 retest.
+Bonus modules: Balance, Power (unlocks week 5), Mobility and Arms, offered after each gym workout and from the home screen; streak only, with their own progression.
+
+Coming next, in order: daily check-in, measurements and body fat, progress charts, weekly share summary, travel mode, reminders, rowing picker, photos, week-12 retest.
 
 ## Changing the program
 
@@ -34,6 +36,7 @@ Everything lives in **`src/data/program.json`**, so you don't need to touch any 
 | Starting weight | `startLoad`, or `"userSetsWeek1": true` + `suggestedStart` |
 | Descriptions / cues / video | `description`, `cues`, `purpose`, `video` (paste a URL) |
 | Rest, gap rule, lighter week, warm-up % | `rules` |
+| Bonus modules (exercises, sets, unlock week) | `plusModules` |
 | Phase lengths, RPE text, 6–8 rep range | `phases` (`mainLiftRange`; exercises with `"main": true` use it) |
 
 The tests check the file after every change: if something is mistyped, the GitHub "Actions" tab shows a red ✗ and the live app is left unchanged.

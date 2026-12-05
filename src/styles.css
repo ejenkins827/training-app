@@ -166,3 +166,6 @@ li { margin: 4px 0; }
 .secondary:disabled { opacity: .4; }
 
 .cheer { margin: 0; font-size: 18px; font-weight: 700; background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gymopt:disabled { opacity: .45; }
+.tag { margin-left: 8px; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--pinkpurple); color: #fff; vertical-align: middle; }
+.card .sheet.bonus { background: none; border: none; padding: 0; }

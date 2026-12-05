@@ -4,7 +4,7 @@ import type { ExerciseDef, Gym, LiftState, Program, SetLog } from '../src/engine
 import { initialLiftState, platesPerSide, prescribe, roundLoad, updateLiftState, type UpdateContext } from '../src/engine/progression'
 import { gapStage, nextRebuild, nextWorkoutKey, phaseFor, programWeek, sessionsThisWeek, streakWeeks, weekKey, isDeload } from '../src/engine/schedule'
 import { navyBodyFat } from '../src/engine/bodyfat'
-import { buildWorkout, finishWorkout, itemsForMode, isGymSession, liftStateFor, migrateStates, stateKey, switchToExpress } from '../src/engine/session'
+import { buildWorkout, finishWorkout, itemsForMode, isGymSession, liftStateFor, workoutDef, migrateStates, stateKey, switchToExpress } from '../src/engine/session'
 
 const program = programJson as unknown as Program
 const rules = program.rules
@@ -310,5 +310,40 @@ describe('home workout', () => {
   it('home sessions are not gym sessions (rotation, weekly 3, gap rule)', () => {
     expect(isGymSession({ key: 'H' })).toBe(false)
     expect(isGymSession({ key: 'A' })).toBe(true)
+  })
+})
+
+describe('bonus modules', () => {
+  const base = { program, gym, week: 2, phase: learn, deload: false, gapStage: null, restSeconds: 75, now: 1 }
+  it('every module builds and uses 45 s rest', () => {
+    for (const m of program.plusModules) {
+      const w = buildWorkout({ ...base, key: m.id, mode: 'standard', states: {} })
+      expect(w.exercises.length, m.id).toBe(m.items.length)
+      expect(w.restSeconds).toBe(45)
+      expect(workoutDef(program, m.id).name).toBe(m.name)
+    }
+  })
+  it('bonus sessions are not gym sessions', () => {
+    expect(isGymSession({ key: 'balance' })).toBe(false)
+    expect(isGymSession({ key: 'B' })).toBe(true)
+  })
+  it('Balance is suggested first; Power unlocks in week 5', () => {
+    expect(program.plusModules.find(m => m.suggested)?.id).toBe('balance')
+    expect(program.plusModules.find(m => m.id === 'power')?.unlockWeek).toBe(5)
+  })
+  it('bonus exercises progress on their own and leave A/B alone', () => {
+    const states = { hex_bar_deadlift: st(105, 8) }
+    const w = buildWorkout({ ...base, key: 'arms', mode: 'standard', states })
+    for (const ex of w.exercises) ex.sets.forEach(s => (s.done = true))
+    const r = finishWorkout(w, program, gym, states, 2)
+    expect(r.states.hex_bar_deadlift).toEqual(states.hex_bar_deadlift)
+    expect(r.states.db_curl).toMatchObject({ load: 15, target: 13 })
+    expect(r.states['triceps_pushdown@g']).toMatchObject({ load: 20 })
+  })
+  it('timed holds progress 5 s at a time', () => {
+    const r = updateLiftState(def('dead_hang'), st(null, 15), working(3, null, 15), [], ctx([15, 30]))
+    expect(r.state.target).toBe(20)
+    const top = updateLiftState(def('single_leg_stance'), st(null, 30), working(3, null, 30), [], ctx([30, 30]))
+    expect(top.change.message).toContain('Eyes closed')
   })
 })

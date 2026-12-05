@@ -82,37 +82,36 @@
     { "exercise": "back_extension", "hotelGym": "glute_bridge", "hotelRoom": "glute_bridge", "note": "Not in the original brief; glute bridge chosen as the closest no-equipment swap." }
   ],
   "plusModules": [
-    { "id": "balance", "name": "Balance", "minutes": 10, "unlockWeek": 1, "suggested": true, "items": [
-      { "exercise": "single_leg_stance", "sets": 3, "target": "30 s/leg" },
-      { "exercise": "tandem_walk", "sets": 2, "target": "10 m" },
-      { "exercise": "reactive_steps", "sets": 1, "target": "5/leg each direction" },
-      { "exercise": "slow_step_down", "sets": 2, "target": "6/leg" }
-    ]},
-    { "id": "power", "name": "Power", "minutes": 10, "unlockWeek": 5, "items": [
-      { "exercise": "kettlebell_swing", "sets": 4, "target": "10 (25–35 lb)" },
-      { "exercise": "speed_step_up", "sets": 3, "target": "5/leg" },
-      { "exercise": "fast_cable_punch", "sets": 3, "target": "6/side" }
-    ]},
-    { "id": "mobility", "name": "Mobility", "minutes": 10, "unlockWeek": 1, "items": [
-      { "exercise": "chin_tucks_wall_angels", "sets": 2, "target": "10" },
-      { "exercise": "hip_flexor_stretch", "sets": 2, "target": "45 s/side" },
-      { "exercise": "open_book", "sets": 2, "target": "8/side" },
-      { "exercise": "dead_hang", "sets": 3, "target": "15–30 s" }
-    ]},
-    { "id": "arms", "name": "Arms", "minutes": 10, "unlockWeek": 1, "items": [
-      { "exercise": "db_curl", "sets": 3, "target": "12" },
-      { "exercise": "triceps_pushdown", "sets": 3, "target": "12" },
-      { "exercise": "rear_delt_fly", "sets": 3, "target": "15" }
-    ]},
-    { "id": "home", "name": "Home floor routine", "minutes": 15, "unlockWeek": 1, "items": [
-      { "exercise": "glute_bridge", "sets": 3, "target": "12" },
-      { "exercise": "dead_bug", "sets": 2, "target": "8/side" },
-      { "exercise": "side_plank", "sets": 2, "target": "20–30 s/side" },
-      { "exercise": "bird_dog", "sets": 2, "target": "8/side" },
-      { "exercise": "goblet_squat", "sets": 2, "target": "10 (30 lb)" },
-      { "exercise": "hip_flexor_stretch", "sets": 1, "target": "45 s/side" },
-      { "exercise": "open_book", "sets": 1, "target": "8/side" }
-    ]}
+    { "id": "balance", "name": "Balance", "minutes": 10, "unlockWeek": 1, "suggested": true,
+      "note": "Stand near a wall or counter. Grabbing it is fine.",
+      "items": [
+        { "exercise": "single_leg_stance", "sets": 3, "repRange": [30, 30] },
+        { "exercise": "tandem_walk", "sets": 2, "repRange": [10, 10] },
+        { "exercise": "reactive_steps", "sets": 3, "repRange": [5, 5] },
+        { "exercise": "slow_step_down", "sets": 2, "repRange": [6, 8] }
+      ]},
+    { "id": "power", "name": "Power", "minutes": 10, "unlockWeek": 5,
+      "note": "Fast and crisp, never sloppy. Stop a set as soon as speed drops.",
+      "items": [
+        { "exercise": "kettlebell_swing", "sets": 4, "repRange": [10, 10] },
+        { "exercise": "speed_step_up", "sets": 3, "repRange": [5, 5] },
+        { "exercise": "fast_cable_punch", "sets": 3, "repRange": [6, 6] }
+      ]},
+    { "id": "mobility", "name": "Mobility", "minutes": 10, "unlockWeek": 1,
+      "note": "Gentle and slow. Breathe out into each stretch.",
+      "items": [
+        { "exercise": "chin_tucks_wall_angels", "sets": 2, "repRange": [10, 10] },
+        { "exercise": "hip_flexor_stretch", "sets": 2, "repRange": [45, 45] },
+        { "exercise": "open_book", "sets": 2, "repRange": [8, 8] },
+        { "exercise": "dead_hang", "sets": 3, "repRange": [15, 30] }
+      ]},
+    { "id": "arms", "name": "Arms", "minutes": 10, "unlockWeek": 1,
+      "note": "Pick weights you could lift about 15 times on the first visit.",
+      "items": [
+        { "exercise": "db_curl", "sets": 3, "repRange": [12, 15] },
+        { "exercise": "triceps_pushdown", "sets": 3, "repRange": [12, 15] },
+        { "exercise": "rear_delt_fly", "sets": 3, "repRange": [15, 15] }
+      ]}
   ],
   "exercises": [
     {
@@ -384,7 +383,7 @@
       "description": "Stand on one leg near something you can grab, and hold steady. When 30 seconds is easy, try it with eyes closed, then standing on a foam pad.",
       "cues": ["Soft standing knee", "Eyes on a fixed point (until eyes-closed stage)", "Grab support any time; that's fine"],
       "purpose": "Balance: one of the strongest predictors of fall risk with age.",
-      "video": ""
+      "video": "", "harderVariation": "Eyes closed, then standing on a foam pad."
     },
     {
       "id": "tandem_walk", "name": "Tandem walk", "group": "Plus: Balance", "kind": "bodyweight", "unit": "m",
@@ -392,12 +391,12 @@
       "description": "Walk heel-to-toe in a straight line, as if on a tightrope, for about 10 meters. Walk next to a wall so you can touch it if needed.",
       "cues": ["Heel touches toe each step", "Look ahead, not at your feet", "Slow and steady"],
       "purpose": "Dynamic balance for walking on uneven ground.",
-      "video": ""
+      "video": "", "harderVariation": "Walk it backward, or turn your head side to side."
     },
     {
       "id": "reactive_steps", "name": "Lean-and-catch reactive steps", "group": "Plus: Balance", "kind": "bodyweight", "unit": "reps", "perSide": true,
       "equipment": "Open floor space",
-      "description": "Stand tall and lean forward from your ankles until you have to take a quick step to catch yourself. Reset and repeat. Do the same sideways and backward. Start with small leans.",
+      "description": "Stand tall and lean forward from your ankles until you have to take a quick step to catch yourself. Reset and repeat. Set 1 forward, set 2 sideways, set 3 backward, 5 per leg each. Start with small leans.",
       "cues": ["Lean from the ankles, body straight", "Step fast and decisively", "Start small; clear the floor of hazards"],
       "purpose": "Trains the quick 'catch' step that prevents a fall.",
       "video": ""
@@ -416,7 +415,7 @@
       "description": "With the bell on the floor in front of you, hinge at the hips and hike it back between your legs. Snap your hips forward to float the bell to chest height, letting your arms just guide it, then let it swing back as you hinge again.",
       "cues": ["It's a hip snap, not a squat or an arm raise", "Stand fully tall at the top; squeeze your glutes", "Back flat when hinging"],
       "purpose": "Explosive hip power, the kind that fades fastest with age.",
-      "video": "", "increment": 5
+      "video": "", "startLoad": 25, "harderVariation": "Stay at 35 lb and focus on a sharper hip snap.", "increment": 5
     },
     {
       "id": "speed_step_up", "name": "Speed step-up", "group": "Plus: Power", "kind": "bodyweight", "unit": "reps", "perSide": true,
@@ -432,7 +431,7 @@
       "description": "Stand facing away from the cable in a split stance, handle at your shoulder. Punch it forward quickly, rotating slightly through your hips, then return under control.",
       "cues": ["Light weight; speed matters", "Power starts from your back foot and hips", "Control the return"],
       "purpose": "Upper-body and rotational power.",
-      "video": "", "increment": 5
+      "video": "", "userSetsWeek1": true, "suggestedStart": 10, "increment": 5
     },
     {
       "id": "chin_tucks_wall_angels", "name": "Chin tucks + wall angels", "group": "Plus: Mobility", "kind": "bodyweight", "unit": "reps",
@@ -472,7 +471,7 @@
       "description": "Stand with a dumbbell in each hand, palms forward. Bend your elbows to bring the weights up toward your shoulders, then lower them slowly.",
       "cues": ["Elbows stay at your sides", "No swinging", "Lower over 2 seconds"],
       "purpose": "Biceps.",
-      "video": "", "increment": 5
+      "video": "", "userSetsWeek1": true, "suggestedStart": 15, "increment": 5
     },
     {
       "id": "triceps_pushdown", "name": "Cable triceps pushdown", "group": "Plus: Arms", "kind": "weighted", "machine": true, "unit": "reps",
@@ -480,7 +479,7 @@
       "description": "Face the cable machine holding the rope or bar at chest height, elbows at your sides. Push down until your arms are straight, then let it rise back slowly.",
       "cues": ["Elbows pinned to your sides", "Only your forearms move", "Stand tall"],
       "purpose": "Triceps: the back of the arm.",
-      "video": "", "increment": 5
+      "video": "", "userSetsWeek1": true, "suggestedStart": 20, "increment": 5
     },
     {
       "id": "rear_delt_fly", "name": "Rear delt fly machine", "group": "Plus: Arms", "kind": "weighted", "machine": true, "unit": "reps",
@@ -488,7 +487,7 @@
       "description": "Sit facing the machine's chest pad and grab the handles with arms straight in front. Sweep your arms out wide and back, squeezing between your shoulder blades, then return slowly.",
       "cues": ["Light weight, slow tempo", "Lead with your knuckles", "Shoulders stay down, away from your ears"],
       "purpose": "Back of the shoulders: posture and shoulder health.",
-      "video": "", "increment": 5
+      "video": "", "userSetsWeek1": true, "suggestedStart": 30, "increment": 5
     }
   ]
 }
