@@ -22,7 +22,8 @@ export const defaultSettings: Settings = {
   restSeconds: 75,
   mriCleared: false,
   sound: true,
-  haptics: true
+  haptics: true,
+  shareName: 'hype man'
 }
 
 let dbp: Promise<IDBPDatabase> | null = null

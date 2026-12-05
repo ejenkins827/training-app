@@ -22,7 +22,9 @@ Updates arrive automatically the next time you open the app with a connection.
 
 Bonus modules: Balance, Power (unlocks week 5), Mobility and Arms, offered after each gym workout and from the home screen; streak only, with their own progression.
 
-Coming next, in order: daily check-in, measurements and body fat, progress charts, weekly share summary, travel mode, reminders, rowing picker, photos, week-12 retest.
+Sharing: 📤 after each workout and "Share my week" on the home screen send a text (weights, reps, what went up, coach notes) through the iPhone share sheet. Change who it says hi to in Settings.
+
+Coming next, in order: daily check-in, measurements and body fat, progress charts, share image card, travel mode, reminders, rowing picker, photos, week-12 retest.
 
 ## Changing the program
 

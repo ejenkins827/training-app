@@ -123,6 +123,8 @@ export interface Settings {
   mriCleared: boolean
   sound: boolean
   haptics: boolean
+  /** Who the share messages are addressed to. */
+  shareName: string
 }
 
 export interface Walk {

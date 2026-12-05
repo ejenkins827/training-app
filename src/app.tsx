@@ -7,6 +7,7 @@ import { loadBase, platesPerSide } from './engine/progression'
 import { addSession, addWalk, deleteWalk, exportJSON, importJSON, loadAll, saveKV, type AppData } from './store'
 import { haptic, sounds, unlockAudio } from './feedback'
 import { Library } from './library'
+import { sessionShareText, shareText, weeklyShareText, weekToShare } from './engine/share'
 
 const program = programJson as unknown as Program
 const defs = exerciseMap(program)
@@ -176,9 +177,16 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
 
       <section class="ringwrap">
         <Ring value={thisWeek} target={3} />
-        <div>
+        <div class="grow">
           <div class="big">{thisWeek >= 3 ? 'Week done, icon! 🌈' : `${thisWeek} of 3 this week`}</div>
           <div class="muted">{streak > 0 ? `${streak}-week streak` : 'Any session or walk starts a streak ✨'}{homeThisWeek ? ` · ${homeThisWeek} home` : ''}{bonusThisWeek ? ` · ${bonusThisWeek} bonus` : ''}{walksThisWeek.length ? ` · ${walksThisWeek.length} walk${walksThisWeek.length > 1 ? 's' : ''}` : ''}</div>
+          {(data.sessions.length > 0 || data.walks.length > 0) && (
+            <button class="link sharelink" onClick={async () => {
+              const ctx = { program, sessions: data.sessions, walks: data.walks, name: data.settings.shareName, now: new Date() }
+              const r = await shareText(weeklyShareText(weekToShare(ctx), ctx))
+              if (r === 'copied') { setToast('Copied. Paste it into a text ✓'); setTimeout(() => setToast(''), 3000) }
+            }}>📤 Share my week</button>
+          )}
         </div>
       </section>
 
@@ -211,11 +219,11 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
       {bonusOpen && <BonusPicker week={c.week} onPick={startExtra} />}
       {walkOpen && <WalkSheet last={data.walks[data.walks.length - 1]} onSave={logWalk} onClose={() => setWalkOpen(false)} />}
       {toast && <div class="toast" role="status">{toast}{' '}
-        <button class="link" onClick={() => {
+        {toast.startsWith('Logged') && <button class="link" onClick={() => {
           const w = data.walks[data.walks.length - 1]
           if (w) { deleteWalk(w.id); setData(d => ({ ...d!, walks: d!.walks.filter(x => x.id !== w.id) })) }
           setToast('')
-        }}>Undo</button>
+        }}>Undo</button>}
       </div>}
     </main>
   )
@@ -575,6 +583,11 @@ function Stepper({ label, value, step, min, onChange }: { label: string; value: 
 
 function DoneScreen({ session, data, gym, update, onDone, startExtra }: { session: CompletedSession; data: AppData; gym: Gym; update: (p: Partial<AppData>) => void; onDone: () => void; startExtra: (key: string) => void }) {
   const [accepted, setAccepted] = useState<string[]>([])
+  const [shareMsg, setShareMsg] = useState('')
+  const share = async () => {
+    const r = await shareText(sessionShareText(session, { program, sessions: data.sessions, walks: data.walks, name: data.settings.shareName, now: new Date() }))
+    setShareMsg(r === 'copied' ? 'Copied. Paste it into a text ✓' : r === 'failed' ? "Couldn't open sharing on this device." : '')
+  }
   const mins = Math.max(1, Math.round((session.finishedAt - session.startedAt) / 60000))
   const sets = session.exercises.reduce((n, e) => n + e.sets.filter(s => s.done && !s.warmup).length, 0)
   const rows = session.exercises.map(e => ({ def: defs.get(e.exerciseId)!, change: session.changes[e.exerciseId], plan: e })).filter(r => r.change && r.change.kind !== 'skipped')
@@ -599,6 +612,8 @@ function DoneScreen({ session, data, gym, update, onDone, startExtra }: { sessio
       <h1>{workoutDef(program, session.key).name} done! 🎉</h1>
       <p class="cheer">{pick(DONE_LINES, session.finishedAt)}</p>
       <p class="muted">{mins} min · {sets} working sets · {session.key === 'H' ? 'Home' : gym.name}</p>
+      <button class="secondary" onClick={share}>📤 Share with {data.settings.shareName}</button>
+      {shareMsg && <p class="muted small center" role="status">{shareMsg}</p>}
 
       {session.key === 'H' && <section class="card"><div class="win">✨ Counted toward your streak, superstar.</div><div class="muted">Home sessions don't change your gym weights.</div></section>}
 
@@ -700,6 +715,12 @@ function SettingsScreen({ data, update, onBack }: { data: AppData; update: (p: P
         <Stepper label="Rest between sets (s)" value={s.restSeconds} step={15} min={30} onChange={v => set({ restSeconds: v })} />
         <label class="toggle"><input type="checkbox" checked={s.sound} onChange={e => set({ sound: (e.target as HTMLInputElement).checked })} /> Sounds</label>
         <label class="toggle"><input type="checkbox" checked={s.haptics} onChange={e => set({ haptics: (e.target as HTMLInputElement).checked })} /> Haptic tap (iOS 18+, best effort)</label>
+      </section>
+
+      <section class="card">
+        <h2>Sharing</h2>
+        <label class="muted small" for="sharename">Share messages start with "Hey …"</label>
+        <input id="sharename" class="text" value={s.shareName} onInput={e => set({ shareName: (e.target as HTMLInputElement).value || 'hype man' })} />
       </section>
 
       <section class="card">
