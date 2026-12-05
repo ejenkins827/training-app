@@ -1,7 +1,8 @@
 export type Kind = 'weighted' | 'assisted' | 'bodyweight' | 'carry'
 export type Effort = 'easy' | 'right' | 'hard'
 export type Flag = 'too_easy' | 'too_hard' | 'confusing' | 'too_long' | 'pain'
-export type WorkoutKey = 'A' | 'B'
+/** A and B are gym workouts; H is the home floor routine (streak only). */
+export type WorkoutKey = 'A' | 'B' | 'H'
 export type Mode = 'standard' | 'express' | 'light'
 
 export interface ExerciseDef {
@@ -51,6 +52,7 @@ export interface Phase {
 export interface Rules {
   defaultRestSeconds: number
   expressRestSeconds: number
+  homeRestSeconds: number
   warmupPercent: number
   warmupReps: number
   assistedWarmupExtra: number
@@ -70,7 +72,7 @@ export interface Program {
   version: number
   rules: Rules
   phases: Phase[]
-  workouts: Record<WorkoutKey, { name: string; items: WorkoutItem[] }>
+  workouts: Record<WorkoutKey, { name: string; note?: string; items: WorkoutItem[] }>
   express: { firstExercises: number; sets: number; addCarry: boolean }
   travelSwaps: { exercise: string; hotelGym: string; hotelRoom: string; note?: string }[]
   plusModules: { id: string; name: string; minutes: number; unlockWeek: number; suggested?: boolean; items: { exercise: string; sets: number; target: string }[] }[]

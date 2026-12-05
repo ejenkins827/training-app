@@ -16,7 +16,7 @@ Updates arrive automatically the next time you open the app with a connection.
 
 ## What's in this version (MVP)
 
-- Home: Start next workout (A/B alternate, no matter which day), weekly ring (x/3), week streak, Express and "I'm wiped" options, one-tap dog-walk log.
+- Home: Start next workout (A/B alternate, no matter which day), weekly ring (x/3), week streak, Express and "I'm wiped" options, quick gym switch, home floor workout (streak only), one-tap dog-walk log.
 - Workout: pre-filled weight and reps, warm-up set, rest timer (sound at the end), Easy/Right/Hard per set, coach-feedback flags per exercise, Switch to Express any time, and resume after closing the app.
 - Progression engine (below), exercise library with plain-language descriptions, per-gym hex bar weight, MRI-cleared toggle, safety card, JSON export and import.
 

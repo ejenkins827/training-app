@@ -4,7 +4,7 @@ import type { ExerciseDef, Gym, LiftState, Program, SetLog } from '../src/engine
 import { initialLiftState, platesPerSide, prescribe, roundLoad, updateLiftState, type UpdateContext } from '../src/engine/progression'
 import { gapStage, nextRebuild, nextWorkoutKey, phaseFor, programWeek, sessionsThisWeek, streakWeeks, weekKey, isDeload } from '../src/engine/schedule'
 import { navyBodyFat } from '../src/engine/bodyfat'
-import { buildWorkout, finishWorkout, itemsForMode, liftStateFor, migrateStates, stateKey, switchToExpress } from '../src/engine/session'
+import { buildWorkout, finishWorkout, itemsForMode, isGymSession, liftStateFor, migrateStates, stateKey, switchToExpress } from '../src/engine/session'
 
 const program = programJson as unknown as Program
 const rules = program.rules
@@ -290,5 +290,25 @@ describe('per-gym machine weights', () => {
     expect(m.leg_press).toBeUndefined()
     expect(m.farmer_carry.load).toBe(35)
     expect(migrateStates(m, program, 'sbcc')).toBeNull()
+  })
+})
+
+describe('home workout', () => {
+  const base = { program, gym, week: 3, phase: learn, deload: false, gapStage: null, restSeconds: 75, now: 1 }
+  it('runs the home floor routine with 45 s rest and 30 lb goblet squat', () => {
+    const w = buildWorkout({ ...base, key: 'H', mode: 'standard', states: {} })
+    expect(w.exercises.map(e => e.exerciseId)).toEqual(['glute_bridge', 'dead_bug', 'side_plank', 'bird_dog', 'goblet_squat', 'hip_flexor_stretch', 'open_book'])
+    expect(w.restSeconds).toBe(45)
+    expect(w.exercises[4].sets[0].weight).toBe(30)
+  })
+  it('never changes gym progression, even for shared exercises', () => {
+    const states = { dead_bug: st(null, 10), goblet_squat: st(30, 10) }
+    const w = buildWorkout({ ...base, key: 'H', mode: 'standard', states })
+    for (const ex of w.exercises) ex.sets.forEach(s => (s.done = true))
+    expect(finishWorkout(w, program, gym, states, 2).states).toEqual(states)
+  })
+  it('home sessions are not gym sessions (rotation, weekly 3, gap rule)', () => {
+    expect(isGymSession({ key: 'H' })).toBe(false)
+    expect(isGymSession({ key: 'A' })).toBe(true)
   })
 })

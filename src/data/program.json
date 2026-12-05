@@ -3,6 +3,7 @@
   "rules": {
     "defaultRestSeconds": 75,
     "expressRestSeconds": 60,
+    "homeRestSeconds": 45,
     "warmupPercent": 0.5,
     "warmupReps": 8,
     "assistedWarmupExtra": 20,
@@ -44,6 +45,19 @@
         { "exercise": "back_extension", "sets": 2, "repRange": [12, 15] },
         { "exercise": "suitcase_carry", "sets": 2, "repRange": [30, 30] },
         { "exercise": "pallof_press", "sets": 2, "repRange": [10, 12] }
+      ]
+    },
+    "H": {
+      "name": "Home workout",
+      "note": "Floor routine with 30 lb dumbbells. Counts toward your streak, not the 3 gym sessions. Weights and reps here don't change your gym progression.",
+      "items": [
+        { "exercise": "glute_bridge", "sets": 3, "repRange": [12, 12] },
+        { "exercise": "dead_bug", "sets": 2, "repRange": [8, 8] },
+        { "exercise": "side_plank", "sets": 2, "repRange": [25, 25] },
+        { "exercise": "bird_dog", "sets": 2, "repRange": [8, 8] },
+        { "exercise": "goblet_squat", "sets": 2, "repRange": [10, 10] },
+        { "exercise": "hip_flexor_stretch", "sets": 1, "repRange": [45, 45] },
+        { "exercise": "open_book", "sets": 1, "repRange": [8, 8] }
       ]
     }
   },
@@ -265,7 +279,7 @@
       "description": "Hold one dumbbell upright against your chest. Sit down between your heels as deep as feels comfortable with your chest up, then stand.",
       "cues": ["Heels flat", "Elbows inside your knees at the bottom", "Exhale as you stand"],
       "purpose": "Legs and hips: the classic squat pattern.",
-      "video": "", "increment": 5
+      "video": "", "increment": 5, "startLoad": 30
     },
     {
       "id": "squat_to_chair", "name": "Slow split squat or squat to chair", "group": "Travel", "kind": "bodyweight", "unit": "reps",

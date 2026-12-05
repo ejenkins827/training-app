@@ -34,6 +34,11 @@ export interface CompletedSession {
   changes: Record<string, Change>
 }
 
+/** Gym sessions (A/B) drive rotation, the weekly 3, program weeks and the gap rule. Home sessions only feed the streak. */
+export function isGymSession(s: { key: WorkoutKey }): boolean {
+  return s.key !== 'H'
+}
+
 export function exerciseMap(program: Program): Map<string, ExerciseDef> {
   return new Map(program.exercises.map(e => [e.id, e]))
 }
@@ -120,7 +125,7 @@ export function buildWorkout(c: BuildContext): ActiveWorkout {
     phaseName: c.phase.name,
     deload: c.deload,
     gapStage: c.gapStage,
-    restSeconds: c.mode === 'express' ? c.program.rules.expressRestSeconds : c.restSeconds,
+    restSeconds: c.key === 'H' ? c.program.rules.homeRestSeconds : c.mode === 'express' ? c.program.rules.expressRestSeconds : c.restSeconds,
     exercises,
     cursor: 0,
     restEndsAt: null
@@ -161,13 +166,14 @@ export function finishWorkout(w: ActiveWorkout, program: Program, gym: Gym, stat
   const defs = exerciseMap(program)
   const next = { ...states }
   const changes: Record<string, Change> = {}
-  const hold = w.mode === 'light' || w.gapStage !== null || w.deload
+  // Home sessions never move gym progression (fixed home dumbbells).
+  const hold = w.key === 'H' || w.mode === 'light' || w.gapStage !== null || w.deload
   for (const ex of w.exercises) {
     const def = defs.get(ex.exerciseId)!
     const item = itemFor(program, w.key, ex.exerciseId)
     const cur = liftStateFor(states, def, item, gym)
     const r = updateLiftState(def, cur, ex.skipped ? [] : ex.sets, ex.flags, { rules: program.rules, gym, range: ex.range, plannedWorkingSets: ex.plannedWorkingSets, hold })
-    next[stateKey(def, gym.id)] = r.state
+    if (w.key !== 'H') next[stateKey(def, gym.id)] = r.state
     changes[def.id] = r.change
   }
   return {
