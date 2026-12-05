@@ -73,6 +73,10 @@ export function App() {
 
 const DAY_LINES = [
   'Show up. The app handles the rest.',
+  'Strong is a look, and you wear it well. 💅',
+  'Walk in like you own the place. You kind of do.',
+  'Be proud of every single rep. 🌈',
+  'Main character energy, every set.',
   'Every rep is a deposit in the strength bank.',
   'Strong legs, steady balance, many good years.',
   "Today's best is enough.",
@@ -82,6 +86,11 @@ const DAY_LINES = [
   'The hardest part is walking through the door.'
 ]
 const DONE_LINES = [
+  'Slayed it. 💅',
+  'That was a serve. 🌈',
+  'Proud of you. Truly.',
+  'Look at you, being strong and fabulous.',
+  'Iconic behavior. ✨',
   'Stronger than yesterday.',
   'Future you says thank you.',
   'You showed up. That was the hard part.',
@@ -162,7 +171,7 @@ function Home({ data, gym, update, setData, go }: { data: AppData; gym: Gym; upd
       <section class="ringwrap">
         <Ring value={thisWeek} target={3} />
         <div>
-          <div class="big">{thisWeek >= 3 ? 'Week done! 🎉' : `${thisWeek} of 3 this week`}</div>
+          <div class="big">{thisWeek >= 3 ? 'Week done, icon! 🌈' : `${thisWeek} of 3 this week`}</div>
           <div class="muted">{streak > 0 ? `${streak}-week streak` : 'Any session or walk starts a streak ✨'}{homeThisWeek ? ` · ${homeThisWeek} home` : ''}{walksThisWeek.length ? ` · ${walksThisWeek.length} walk${walksThisWeek.length > 1 ? 's' : ''}` : ''}</div>
         </div>
       </section>
@@ -500,7 +509,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
             <div class="banner warn">Stop this exercise if it hurts. Swap it or skip it next time, and don't push through joint pain. The weight won't go up while pain is flagged.</div>
           )}
           {isLast
-            ? <button class="primary huge" onClick={() => finish(w)}>Finish workout 🎉</button>
+            ? <button class="primary huge" onClick={() => finish(w)}>Finish workout 🌈</button>
             : <button class="primary huge" onClick={next}>Next: {defs.get(w.exercises[w.cursor + 1].exerciseId)!.name} →</button>}
         </section>
       )}
@@ -566,7 +575,7 @@ function DoneScreen({ session, data, gym, update, onDone }: { session: Completed
       <p class="cheer">{pick(DONE_LINES, session.finishedAt)}</p>
       <p class="muted">{mins} min · {sets} working sets · {session.key === 'H' ? 'Home' : gym.name}</p>
 
-      {session.key === 'H' && <section class="card"><div class="win">✨ Counted toward your streak.</div><div class="muted">Home sessions don't change your gym weights.</div></section>}
+      {session.key === 'H' && <section class="card"><div class="win">✨ Counted toward your streak, superstar.</div><div class="muted">Home sessions don't change your gym weights.</div></section>}
 
       {session.key !== 'H' && progress.length > 0 && <section class="card">{progress.map(p => <div class="win">📈 {p}</div>)}</section>}
 
