@@ -4,6 +4,7 @@ import type { CompletedSession } from './session'
 import { exerciseMap, isGymSession, workoutDef } from './session'
 import { programWeek, phaseFor, sessionsThisWeek, streakWeeks, weekKey } from './schedule'
 import type { ExercisePlan } from './progression'
+import { dayKey, dayStatus, type ProteinAnswer, type ProteinEntry } from './protein'
 import type { ExerciseDef, Flag, Program, Walk } from './types'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -82,6 +83,23 @@ export interface ShareContext {
   walks: Walk[]
   name: string
   now: Date
+  protein?: { entries: ProteinEntry[]; answers: Record<string, ProteinAnswer>; target: number }
+}
+
+/** "🥚 Protein ~115 g: 4 of 6 days (+1 close)" for the days of the week so far. */
+function proteinLine(monday: Date, c: ShareContext): string | null {
+  if (!c.protein) return null
+  let hit = 0, close = 0, days = 0
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i, 12)
+    if (dayKey(d) > dayKey(c.now)) break
+    days++
+    const st = dayStatus(c.protein.entries, c.protein.answers, c.protein.target, dayKey(d))
+    if (st === 'yes') hit++
+    else if (st === 'close') close++
+  }
+  if (hit + close === 0 && !c.protein.entries.length && !Object.keys(c.protein.answers).length) return null
+  return `🥚 Protein ~${c.protein.target} g: ${hit} of ${days} day${days > 1 ? 's' : ''}${close ? ` (+${close} close)` : ''}`
 }
 
 function streakLine(c: ShareContext): string {
@@ -127,6 +145,8 @@ export function weeklyShareText(weekOf: Date, c: ShareContext): string {
   lines.push(`🏋️ Gym: ${gym.length} of 3${gym.length >= 3 ? ' ✅' : ''}${kinds ? ` (${kinds})` : ''}`)
   const extras = [home && `🏠 Home: ${home}`, bonus && `✨ Bonus: ${bonus}`, walks.length && `🐕 Walks: ${walks.length} (${walkMin} min)`].filter(Boolean)
   if (extras.length) lines.push(extras.join(' · '))
+  const pl = proteinLine(monday, c)
+  if (pl) lines.push(pl)
 
   // Each gym session with weights and reps.
   for (const s of [...gym].sort((a, b) => a.startedAt - b.startedAt)) {

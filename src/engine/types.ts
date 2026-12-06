@@ -125,6 +125,7 @@ export interface Settings {
   haptics: boolean
   /** Who the share messages are addressed to. */
   shareName: string
+  protein: import('./protein').ProteinSettings
 }
 
 export interface Walk {

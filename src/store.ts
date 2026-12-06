@@ -1,6 +1,7 @@
 import { openDB, type IDBPDatabase } from 'idb'
 import type { ActiveWorkout, CompletedSession } from './engine/session'
 import type { LiftState, Settings, Walk } from './engine/types'
+import { defaultProtein, type ProteinAnswer, type ProteinEntry } from './engine/protein'
 
 export interface Meta {
   /** Rebuild stage for the next session after a gap (see schedule.gapStage). */
@@ -14,6 +15,8 @@ export interface AppData {
   walks: Walk[]
   meta: Meta
   active: ActiveWorkout | null
+  protein: ProteinEntry[]
+  proteinAnswers: Record<string, ProteinAnswer>
 }
 
 export const defaultSettings: Settings = {
@@ -23,7 +26,8 @@ export const defaultSettings: Settings = {
   mriCleared: false,
   sound: true,
   haptics: true,
-  shareName: 'hype man'
+  shareName: 'hype man',
+  protein: defaultProtein
 }
 
 let dbp: Promise<IDBPDatabase> | null = null
@@ -42,8 +46,9 @@ export async function loadAll(): Promise<AppData> {
   const d = await db()
   // Ask the browser not to evict our data.
   navigator.storage?.persist?.().catch(() => {})
-  const [settings, states, meta, active, sessions, walks] = await Promise.all([
+  const [settings, states, meta, active, protein, proteinAnswers, sessions, walks] = await Promise.all([
     d.get('kv', 'settings'), d.get('kv', 'states'), d.get('kv', 'meta'), d.get('kv', 'active'),
+    d.get('kv', 'protein'), d.get('kv', 'proteinAnswers'),
     d.getAll('sessions'), d.getAll('walks')
   ])
   return {
@@ -51,12 +56,16 @@ export async function loadAll(): Promise<AppData> {
     states: states ?? {},
     meta: meta ?? { rebuildNext: null },
     active: active ?? null,
+    protein: protein ?? [],
+    proteinAnswers: proteinAnswers ?? {},
     sessions: (sessions as CompletedSession[]).sort((a, b) => a.startedAt - b.startedAt),
     walks: (walks as Walk[]).sort((a, b) => a.at - b.at)
   }
 }
 
-export async function saveKV(key: 'settings' | 'states' | 'meta' | 'active', value: unknown) {
+export type KVKey = 'settings' | 'states' | 'meta' | 'active' | 'protein' | 'proteinAnswers'
+
+export async function saveKV(key: KVKey, value: unknown) {
   const d = await db()
   if (value === null) await d.delete('kv', key)
   else await d.put('kv', structuredClone(value), key)
@@ -88,6 +97,8 @@ export async function importJSON(text: string): Promise<void> {
   await tx.objectStore('kv').put(j.states ?? {}, 'states')
   await tx.objectStore('kv').put(j.meta ?? { rebuildNext: null }, 'meta')
   if (j.active) await tx.objectStore('kv').put(j.active, 'active')
+  await tx.objectStore('kv').put(j.protein ?? [], 'protein')
+  await tx.objectStore('kv').put(j.proteinAnswers ?? {}, 'proteinAnswers')
   for (const s of j.sessions ?? []) await tx.objectStore('sessions').put(s)
   for (const w of j.walks ?? []) await tx.objectStore('walks').put(w)
   await tx.done

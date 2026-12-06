@@ -24,7 +24,9 @@ Bonus modules: Balance, Power (unlocks week 5), Mobility and Arms, offered after
 
 Sharing: 📤 after each workout and "Share my week" on the home screen send a text (weights, reps, what went up, coach notes) through the iPhone share sheet. Change who it says hi to in Settings.
 
-Coming next, in order: daily check-in, measurements and body fat, progress charts, share image card, travel mode, reminders, rowing picker, photos, week-12 retest.
+Protein: home-screen counter (today vs target), editable one-tap food buttons, "+ grams", and a morning "Yesterday: Yes / Close / No?" only when yesterday wasn't fully tap-logged. Included in the weekly share.
+
+Coming next, in order: daily check-in (sleep, headache, walk minutes), measurements and body fat, progress charts, share image card, travel mode, reminders, rowing picker, photos, week-12 retest.
 
 ## Changing the program
 

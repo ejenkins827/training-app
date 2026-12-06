@@ -7,6 +7,8 @@ import { loadBase, platesPerSide } from './engine/progression'
 import { addSession, addWalk, deleteWalk, exportJSON, importJSON, loadAll, saveKV, type AppData } from './store'
 import { haptic, sounds, unlockAudio } from './feedback'
 import { Library } from './library'
+import { Stepper } from './ui'
+import { ProteinCard } from './protein-ui'
 import { sessionShareText, shareText, weeklyShareText, weekToShare } from './engine/share'
 
 const program = programJson as unknown as Program
@@ -31,7 +33,7 @@ export function App() {
 
   const update = (patch: Partial<AppData>) => {
     setData(prev => ({ ...prev!, ...patch }))
-    for (const k of ['settings', 'states', 'meta', 'active'] as const) if (k in patch) saveKV(k, patch[k] ?? null)
+    for (const k of ['settings', 'states', 'meta', 'active', 'protein', 'proteinAnswers'] as const) if (k in patch) saveKV(k, patch[k] ?? null)
   }
 
   const gym = data.settings.gyms.find(g => g.id === data.settings.activeGymId) ?? data.settings.gyms[0]
@@ -129,7 +131,13 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
   const c = planContext(data, now)
   const [walkOpen, setWalkOpen] = useState(false)
   const [bonusOpen, setBonusOpen] = useState(false)
-  const [toast, setToast] = useState('')
+  const [toast, setToastState] = useState<{ text: string; undo?: () => void } | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const showToast = (text: string, undo?: () => void) => {
+    setToastState({ text, undo })
+    clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => setToastState(null), 3500)
+  }
 
   const make = (mode: Mode) => buildWorkout({
     program, key: c.key, mode, gym, week: c.week, phase: c.phase, deload: c.deload, gapStage: c.stage,
@@ -157,8 +165,10 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
     addWalk(w)
     setData(d => ({ ...d!, walks: [...d!.walks, w] }))
     setWalkOpen(false)
-    setToast(`Logged: ${minutes} min ${pace} walk ✓`)
-    setTimeout(() => setToast(''), 2500)
+    showToast(`Logged: ${minutes} min ${pace} walk ✓`, () => {
+      deleteWalk(w.id)
+      setData(d => ({ ...d!, walks: d!.walks.filter(x => x.id !== w.id) }))
+    })
   }
 
   return (
@@ -182,9 +192,9 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
           <div class="muted">{streak > 0 ? `${streak}-week streak` : 'Any session or walk starts a streak ✨'}{homeThisWeek ? ` · ${homeThisWeek} home` : ''}{bonusThisWeek ? ` · ${bonusThisWeek} bonus` : ''}{walksThisWeek.length ? ` · ${walksThisWeek.length} walk${walksThisWeek.length > 1 ? 's' : ''}` : ''}</div>
           {(data.sessions.length > 0 || data.walks.length > 0) && (
             <button class="link sharelink" onClick={async () => {
-              const ctx = { program, sessions: data.sessions, walks: data.walks, name: data.settings.shareName, now: new Date() }
+              const ctx = { program, sessions: data.sessions, walks: data.walks, name: data.settings.shareName, now: new Date(), protein: { entries: data.protein, answers: data.proteinAnswers, target: data.settings.protein.target } }
               const r = await shareText(weeklyShareText(weekToShare(ctx), ctx))
-              if (r === 'copied') { setToast('Copied. Paste it into a text ✓'); setTimeout(() => setToast(''), 3000) }
+              if (r === 'copied') showToast('Copied. Paste it into a text ✓')
             }}>📤 Share my week</button>
           )}
         </div>
@@ -217,13 +227,11 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
       </div>
       {!data.active && <button class="secondary" aria-expanded={bonusOpen} onClick={() => setBonusOpen(!bonusOpen)}>✨ Bonus modules (~10 min)</button>}
       {bonusOpen && <BonusPicker week={c.week} onPick={startExtra} />}
+
+      <ProteinCard data={data} update={update} toast={showToast} />
       {walkOpen && <WalkSheet last={data.walks[data.walks.length - 1]} onSave={logWalk} onClose={() => setWalkOpen(false)} />}
-      {toast && <div class="toast" role="status">{toast}{' '}
-        {toast.startsWith('Logged') && <button class="link" onClick={() => {
-          const w = data.walks[data.walks.length - 1]
-          if (w) { deleteWalk(w.id); setData(d => ({ ...d!, walks: d!.walks.filter(x => x.id !== w.id) })) }
-          setToast('')
-        }}>Undo</button>}
+      {toast && <div class="toast" role="status">{toast.text}{' '}
+        {toast.undo && <button class="link" onClick={() => { toast.undo!(); setToastState(null) }}>Undo</button>}
       </div>}
     </main>
   )
@@ -566,18 +574,6 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
 
-function Stepper({ label, value, step, min, onChange }: { label: string; value: number; step: number; min: number; onChange: (v: number) => void }) {
-  return (
-    <div class="stepper">
-      <button aria-label={`Less ${label}`} onClick={() => onChange(Math.max(min, value - step))}>−</button>
-      <div class="stepper-val">
-        <div class="num">{value}</div>
-        <div class="muted small">{label}</div>
-      </div>
-      <button aria-label={`More ${label}`} onClick={() => onChange(value + step)}>+</button>
-    </div>
-  )
-}
 
 /* ---------------- Done ---------------- */
 
