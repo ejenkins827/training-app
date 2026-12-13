@@ -382,7 +382,12 @@ describe('paired mode', () => {
     expect(ids(a)).toEqual(['hex_bar_deadlift', 'machine_chest_press', 'standing_cable_row', 'goblet_squat_to_bench', 'dead_bug', 'farmer_carry'])
     expect(a.restSeconds).toBe(rules.pairRestSeconds)
     const b = buildWorkout({ ...base, key: 'B', mode: 'standard', paired: true })
-    expect(ids(b)).toEqual(['leg_press', 'pallof_press', 'assisted_pull_up', 'half_kneeling_db_press', 'db_step_up', 'back_extension', 'suitcase_carry'])
+    expect(ids(b)).toEqual(['leg_press', 'pallof_press', 'assisted_pull_up', 'half_kneeling_db_press', 'db_step_up', 'back_extension', 'cable_crunch', 'suitcase_carry'])
+  })
+  it('pairs back extension with cable crunch in Workout B', () => {
+    const w = buildWorkout({ ...base, key: 'B', mode: 'standard', paired: true })
+    const i = w.exercises.findIndex(e => e.exerciseId === 'back_extension')
+    expect(w.exercises[partnerIndex(w, program, i)].exerciseId).toBe('cable_crunch')
   })
   it('alternates one set of each, resting only after the second', () => {
     const w = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true })

@@ -39,13 +39,14 @@
     },
     "B": {
       "name": "Workout B",
-      "pairs": [["assisted_pull_up", "half_kneeling_db_press"], ["leg_press", "pallof_press"]],
+      "pairs": [["assisted_pull_up", "half_kneeling_db_press"], ["leg_press", "pallof_press"], ["back_extension", "cable_crunch"]],
       "items": [
         { "exercise": "leg_press", "sets": 3, "repRange": [10, 12] },
         { "exercise": "assisted_pull_up", "sets": 3, "repRange": [8, 10] },
         { "exercise": "half_kneeling_db_press", "sets": 3, "repRange": [8, 10] },
         { "exercise": "db_step_up", "sets": 3, "repRange": [8, 10] },
         { "exercise": "back_extension", "sets": 2, "repRange": [12, 15] },
+        { "exercise": "cable_crunch", "sets": 2, "repRange": [10, 15] },
         { "exercise": "suitcase_carry", "sets": 2, "repRange": [30, 30] },
         { "exercise": "pallof_press", "sets": 2, "repRange": [10, 12] }
       ]
@@ -82,7 +83,8 @@
     { "exercise": "suitcase_carry", "hotelGym": "suitcase_carry", "hotelRoom": "stair_walking" },
     { "exercise": "dead_bug", "hotelGym": "dead_bug", "hotelRoom": "dead_bug" },
     { "exercise": "pallof_press", "hotelGym": "band_pallof_press", "hotelRoom": "side_plank" },
-    { "exercise": "back_extension", "hotelGym": "glute_bridge", "hotelRoom": "glute_bridge", "note": "Not in the original brief; glute bridge chosen as the closest no-equipment swap." }
+    { "exercise": "back_extension", "hotelGym": "glute_bridge", "hotelRoom": "glute_bridge", "note": "Not in the original brief; glute bridge chosen as the closest no-equipment swap." },
+    { "exercise": "cable_crunch", "hotelGym": "reverse_crunch", "hotelRoom": "reverse_crunch" }
   ],
   "plusModules": [
     { "id": "balance", "name": "Balance", "minutes": 10, "unlockWeek": 1, "suggested": true,
@@ -117,6 +119,23 @@
       ]}
   ],
   "exercises": [
+    {
+      "id": "cable_crunch", "name": "Kneeling cable crunch", "group": "Workout B", "kind": "weighted", "machine": true, "unit": "reps",
+      "equipment": "Cable station with a rope at the top",
+      "description": "Kneel facing a high cable, holding the rope beside your head. Keep your hips still and curl your ribs down toward your hips, rounding your spine, then let the weight pull you slowly back up to tall kneeling.",
+      "cues": ["Hips stay put; don't sit back onto your heels", "Curl ribs to hips, not head to floor", "Hands stay by your head; abs do the pulling", "Exhale hard as you crunch, slow on the way up"],
+      "purpose": "Direct ab strength you can load and progress, paired with back extensions for a strong trunk front and back.",
+      "video": "", "increment": 5, "bigIncrement": 10,
+      "userSetsWeek1": true, "suggestedStart": 30
+    },
+    {
+      "id": "reverse_crunch", "name": "Reverse crunch", "group": "Travel", "kind": "bodyweight", "unit": "reps",
+      "equipment": "Floor or a bench",
+      "description": "Lie on your back with knees bent at 90° and hands by your sides. Curl your hips up off the floor, bringing your knees toward your chest, then lower slowly without letting your low back arch.",
+      "cues": ["Curl the pelvis, don't swing the legs", "Lower for a slow count of three", "Exhale as you curl"],
+      "purpose": "Abs without a cable, for hotel gyms and rooms.",
+      "video": ""
+    },
     {
       "id": "hex_bar_deadlift", "name": "Hex bar deadlift", "group": "Workout A", "kind": "weighted", "unit": "reps",
       "equipment": "Hex bar (six-sided bar) + plates",

@@ -18,7 +18,7 @@ Updates arrive automatically the next time you open the app with a connection.
 
 - Home: Start next workout (A/B alternate, no matter which day), weekly ring (x/3), week streak, Express and "I'm wiped" options, quick gym switch, home floor workout (streak only), one-tap dog-walk log.
 - Workout: pre-filled weight and reps, warm-up set, rest timer (sound at the end), Easy/Right/Hard per set, coach-feedback flags per exercise, Switch to Express any time, and resume after closing the app.
-- Pair up sets (toggle on the start screen, off each time): for a quiet gym, alternates two non-competing exercises one set at a time with one shared rest (90 s) after each round. Pairs: A chest press + cable row, goblet squat + dead bug; B assisted pull-up + DB press, leg press + Pallof press. Everything else stays straight sets; progression and ratings are per exercise as usual.
+- Pair up sets (toggle on the start screen, off each time): for a quiet gym, alternates two non-competing exercises one set at a time with one shared rest (90 s) after each round. Pairs: A chest press + cable row, goblet squat + dead bug; B assisted pull-up + DB press, leg press + Pallof press, back extension + cable crunch. Everything else stays straight sets; progression and ratings are per exercise as usual.
 - Progression engine (below), exercise library with plain-language descriptions, per-gym hex bar weight, MRI-cleared toggle, safety card, JSON export and import.
 
 Bonus modules: Balance, Power (unlocks week 5), Mobility and Arms, offered after each gym workout and from the home screen; streak only, with their own progression.
