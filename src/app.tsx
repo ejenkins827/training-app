@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import programJson from './data/program.json'
 import type { Effort, ExerciseDef, Flag, Gym, Mode, Program, Settings, Walk, WorkoutKey } from './engine/types'
-import { buildWorkout, estimateMinutes, exerciseMap, finishWorkout, isGymSession, migrateStates, stateKey, switchToExpress, workoutDef, type ActiveWorkout, type CompletedSession } from './engine/session'
+import { afterSet, buildWorkout, estimateMinutes, exerciseMap, finishWorkout, hasPairs, isGymSession, migrateStates, nextIndex, partnerIndex, stateKey, switchToExpress, workoutDef, type ActiveWorkout, type CompletedSession } from './engine/session'
 import { gapStage, isDeload, nextRebuild, nextWorkoutKey, phaseFor, programWeek, sessionsThisWeek, streakWeeks, daysBetween } from './engine/schedule'
 import { loadBase, platesPerSide } from './engine/progression'
 import { addSession, addWalk, deleteWalk, exportJSON, importJSON, loadAll, saveKV, type AppData } from './store'
@@ -131,6 +131,9 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
   const c = planContext(data, now)
   const [walkOpen, setWalkOpen] = useState(false)
   const [bonusOpen, setBonusOpen] = useState(false)
+  // Paired mode is a per-session choice (quiet gym), so it starts off every time.
+  const [paired, setPaired] = useState(false)
+  const canPair = hasPairs(program, c.key)
   const [toast, setToastState] = useState<{ text: string; undo?: () => void } | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const showToast = (text: string, undo?: () => void) => {
@@ -141,10 +144,10 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
 
   const make = (mode: Mode) => buildWorkout({
     program, key: c.key, mode, gym, week: c.week, phase: c.phase, deload: c.deload, gapStage: c.stage,
-    restSeconds: data.settings.restSeconds, states: data.states, now: Date.now()
+    restSeconds: data.settings.restSeconds, states: data.states, now: Date.now(), paired: paired && canPair
   })
-  const preview = useMemo(() => make('standard'), [data.sessions.length, data.states, gym, data.settings.restSeconds])
-  const minutes = estimateMinutes(preview, defs)
+  const preview = useMemo(() => make('standard'), [data.sessions.length, data.states, gym, data.settings.restSeconds, paired])
+  const minutes = estimateMinutes(preview, defs, program)
 
   const start = (mode: Mode) => {
     update({ active: make(mode) })
@@ -210,7 +213,17 @@ function Home({ data, gym, update, setData, go, startExtra }: { data: AppData; g
       ) : (
         <button class="start" onClick={() => start('standard')}>
           <span class="start-title">Start {workoutDef(program, c.key).name}</span>
-          <span class="start-sub">{preview.exercises.length} exercises · ~{minutes} min</span>
+          <span class="start-sub">{preview.exercises.length} exercises · ~{minutes} min{preview.paired ? ' · paired' : ''}</span>
+        </button>
+      )}
+
+      {!data.active && canPair && (
+        <button class={`pairtoggle ${paired ? 'on' : ''}`} role="switch" aria-checked={paired} onClick={() => setPaired(!paired)}>
+          <span class="grow">
+            <span class="pairtoggle-title">🔁 Pair up sets</span>
+            <span class="muted small">{paired ? 'Alternate two exercises, one rest after both. Quiet-gym speed run ✨' : 'For a quiet gym: alternate two exercises, one rest after both.'}</span>
+          </span>
+          <span class="switch" aria-hidden="true"><span /></span>
         </button>
       )}
 
@@ -355,7 +368,9 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
   const def = defs.get(ex.exerciseId)!
   const setIdx = ex.sets.findIndex(s => !s.done)
   const exDone = ex.skipped || setIdx === -1
-  const isLast = w.cursor === w.exercises.length - 1
+  const nextIdx = nextIndex(w, program)
+  const isLast = nextIdx >= w.exercises.length
+  const partner = partnerIndex(w, program, w.cursor)
   const resting = w.restEndsAt !== null && w.restEndsAt > Date.now()
   const restLeft = w.restEndsAt ? Math.max(0, Math.ceil((w.restEndsAt - Date.now()) / 1000)) : 0
   const step = program.rules.loadStep
@@ -402,9 +417,9 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
       const e = d.exercises[d.cursor]
       e.sets[setIdx].done = true
       d.lastSet = [d.cursor, setIdx]
-      const remaining = e.sets.some(s => !s.done)
-      const warm = e.sets[setIdx].warmup
-      d.restEndsAt = remaining || !isLast ? Date.now() + (warm ? Math.min(45, d.restSeconds) : d.restSeconds) * 1000 : null
+      const after = afterSet(d, program, d.cursor, setIdx, Date.now())
+      d.cursor = after.cursor
+      d.restEndsAt = after.restEndsAt
     })
   }
 
@@ -415,18 +430,21 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
     set.effort = set.effort === effort ? undefined : effort
   })
 
-  const toggleFlag = (f: Flag) => mutate(d => {
-    const e = d.exercises[d.cursor]
+  const toggleFlag = (f: Flag, i = w.cursor) => mutate(d => {
+    const e = d.exercises[i]
     e.flags = e.flags.includes(f) ? e.flags.filter(x => x !== f) : [...e.flags, f]
   })
 
-  const next = () => mutate(d => { d.cursor = Math.min(d.exercises.length - 1, d.cursor + 1); d.lastSet = null })
+  const next = () => mutate(d => { d.cursor = Math.min(d.exercises.length - 1, nextIndex(d, program)); d.lastSet = null })
   const prev = () => mutate(d => { d.cursor = Math.max(0, d.cursor - 1); d.lastSet = null })
   const skipExercise = () => mutate(d => {
     const e = d.exercises[d.cursor]
     if (!e.sets.some(s => s.done)) e.skipped = true
     else e.sets = e.sets.filter(s => s.done)
     d.restEndsAt = null
+    // Paired: carry on with the partner's sets.
+    const j = partnerIndex(d, program, d.cursor)
+    if (j !== -1 && !d.exercises[j].skipped && d.exercises[j].sets.some(s => !s.done)) { d.cursor = j; d.lastSet = null }
   })
 
   const setBar = (delta: number) => {
@@ -440,7 +458,12 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
   }
 
   const lastSetObj = w.lastSet ? w.exercises[w.lastSet[0]]?.sets[w.lastSet[1]] : null
-  const showEffort = w.lastSet && w.lastSet[0] === w.cursor && lastSetObj && !lastSetObj.warmup
+  // Paired: the set you just finished may belong to the partner now waiting behind you.
+  const showEffort = w.lastSet && (w.lastSet[0] === w.cursor || w.lastSet[0] === partner) && lastSetObj && !lastSetObj.warmup
+  const ratedName = w.lastSet && w.lastSet[0] !== w.cursor ? defs.get(w.exercises[w.lastSet[0]].exerciseId)!.name : null
+  // Flags for both exercises of a finished pair, in workout order.
+  const partnerDone = partner !== -1 && (w.exercises[partner].skipped || w.exercises[partner].sets.every(s => s.done))
+  const flagTargets = partnerDone ? [Math.min(w.cursor, partner), Math.max(w.cursor, partner)] : [w.cursor]
   const workingNo = (i: number) => ex.sets.slice(0, i + 1).filter(s => !s.warmup).length
   const cur = setIdx >= 0 ? ex.sets[setIdx] : null
   const phase = program.phases.find(p => p.name === w.phaseName) ?? program.phases[0]
@@ -450,7 +473,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
     <main class="workout">
       <header class="topbar">
         <div>
-          <div class="title">{workoutDef(program, w.key).name}{w.mode === 'express' ? ' · Express' : w.mode === 'light' ? ' · Lighter' : ''}</div>
+          <div class="title">{workoutDef(program, w.key).name}{w.mode === 'express' ? ' · Express' : w.mode === 'light' ? ' · Lighter' : ''}{w.paired ? ' · Paired' : ''}</div>
           <div class="dots" aria-label={`Exercise ${w.cursor + 1} of ${w.exercises.length}`}>
             {w.exercises.map((e, i) => <span class={`dot ${i === w.cursor ? 'cur' : ''} ${e.skipped || e.sets.every(s => s.done) ? 'done' : ''}`} />)}
           </div>
@@ -479,6 +502,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
           <button class="icon small" aria-expanded={showInfo} aria-label="How to do it" onClick={() => setShowInfo(!showInfo)}>ⓘ</button>
         </div>
         <div class="muted">{def.equipment}</div>
+        {partner !== -1 && <div class="pairtag">🔁 Paired with {defs.get(w.exercises[partner].exerciseId)!.name}</div>}
         {showInfo && (
           <div class="info">
             <p>{def.description}</p>
@@ -516,7 +540,7 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
 
       {showEffort && (
         <section class="effort">
-          <div class="muted">How did that set feel?</div>
+          <div class="muted">{ratedName ? `How did that ${ratedName} set feel?` : 'How did that set feel?'}</div>
           <div class="seg">
             {(['easy', 'right', 'hard'] as const).map(e => (
               <button class={lastSetObj!.effort === e ? 'on' : ''} aria-pressed={lastSetObj!.effort === e} onClick={() => rate(e)}>{e === 'easy' ? 'Easy' : e === 'right' ? 'Right' : 'Hard'}</button>
@@ -542,16 +566,23 @@ function WorkoutScreen({ w, data, gym, save, saveSettings, finish, abandon, open
 
       {exDone && (
         <section class="card">
-          <div class="muted">Anything to tell your coach about {def.name}? (optional)</div>
-          <div class="flags">
-            {FLAGS.map(f => <button class={`chip ${ex.flags.includes(f.id) ? 'on' : ''}`} aria-pressed={ex.flags.includes(f.id)} onClick={() => toggleFlag(f.id)}>{f.label}</button>)}
-          </div>
-          {ex.flags.includes('pain') && (
+          {flagTargets.map(i => {
+            const e = w.exercises[i]
+            return (
+              <div>
+                <div class="muted">Anything to tell your coach about {defs.get(e.exerciseId)!.name}? (optional)</div>
+                <div class="flags">
+                  {FLAGS.map(f => <button class={`chip ${e.flags.includes(f.id) ? 'on' : ''}`} aria-pressed={e.flags.includes(f.id)} onClick={() => toggleFlag(f.id, i)}>{f.label}</button>)}
+                </div>
+              </div>
+            )
+          })}
+          {flagTargets.some(i => w.exercises[i].flags.includes('pain')) && (
             <div class="banner warn">Stop this exercise if it hurts. Swap it or skip it next time, and don't push through joint pain. The weight won't go up while pain is flagged.</div>
           )}
           {isLast
             ? <button class="primary huge" onClick={() => finish(w)}>Finish workout 🌈</button>
-            : <button class="primary huge" onClick={next}>Next: {defs.get(w.exercises[w.cursor + 1].exerciseId)!.name} →</button>}
+            : <button class="primary huge" onClick={next}>Next: {defs.get(w.exercises[nextIdx].exerciseId)!.name} →</button>}
         </section>
       )}
 

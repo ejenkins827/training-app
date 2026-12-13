@@ -4,7 +4,7 @@ import type { ExerciseDef, Gym, LiftState, Program, SetLog } from '../src/engine
 import { initialLiftState, platesPerSide, prescribe, roundLoad, updateLiftState, type UpdateContext } from '../src/engine/progression'
 import { gapStage, nextRebuild, nextWorkoutKey, phaseFor, programWeek, sessionsThisWeek, streakWeeks, weekKey, isDeload } from '../src/engine/schedule'
 import { navyBodyFat } from '../src/engine/bodyfat'
-import { buildWorkout, finishWorkout, itemsForMode, isGymSession, liftStateFor, workoutDef, migrateStates, stateKey, switchToExpress } from '../src/engine/session'
+import { afterSet, buildWorkout, estimateMinutes, exerciseMap, finishWorkout, itemsForMode, isGymSession, liftStateFor, nextIndex, partnerIndex, workoutDef, migrateStates, stateKey, switchToExpress, type ActiveWorkout } from '../src/engine/session'
 
 const program = programJson as unknown as Program
 const rules = program.rules
@@ -345,5 +345,123 @@ describe('bonus modules', () => {
     expect(r.state.target).toBe(20)
     const top = updateLiftState(def('single_leg_stance'), st(null, 30), working(3, null, 30), [], ctx([30, 30]))
     expect(top.change.message).toContain('Eyes closed')
+  })
+})
+
+describe('paired mode', () => {
+  const base = { program, gym, week: 1, phase: learn, deload: false, gapStage: null, restSeconds: 75, states: {}, now: 1 }
+  const ids = (w: ActiveWorkout) => w.exercises.map(e => e.exerciseId)
+  /** Tap Done on the current set and follow the app wherever it goes; returns [exercise, warm-up?, rest?] for each tap. */
+  const run = (w: ActiveWorkout) => {
+    const log: [string, boolean, boolean][] = []
+    for (let guard = 0; guard < 100; guard++) {
+      let ex = w.exercises[w.cursor]
+      let i = ex.sets.findIndex(s => !s.done)
+      if (i === -1) {
+        const n = nextIndex(w, program)
+        if (n >= w.exercises.length) break
+        w.cursor = n
+        continue
+      }
+      ex.sets[i].done = true
+      const r = afterSet(w, program, w.cursor, i, 0)
+      log.push([ex.exerciseId, ex.sets[i].warmup, r.restEndsAt !== null])
+      w.cursor = r.cursor
+    }
+    return log
+  }
+
+  it('is off by default and leaves the order alone', () => {
+    const w = buildWorkout({ ...base, key: 'A', mode: 'standard' })
+    expect(w.paired).toBeUndefined()
+    expect(w.restSeconds).toBe(75)
+    expect(partnerIndex(w, program, 1)).toBe(-1)
+  })
+  it('puts each pair side by side and uses one shared rest', () => {
+    const a = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true })
+    expect(ids(a)).toEqual(['hex_bar_deadlift', 'machine_chest_press', 'standing_cable_row', 'goblet_squat_to_bench', 'dead_bug', 'farmer_carry'])
+    expect(a.restSeconds).toBe(rules.pairRestSeconds)
+    const b = buildWorkout({ ...base, key: 'B', mode: 'standard', paired: true })
+    expect(ids(b)).toEqual(['leg_press', 'pallof_press', 'assisted_pull_up', 'half_kneeling_db_press', 'db_step_up', 'back_extension', 'suitcase_carry'])
+  })
+  it('alternates one set of each, resting only after the second', () => {
+    const w = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true })
+    const log = run(w).filter(([id, warm]) => !warm && (id === 'machine_chest_press' || id === 'standing_cable_row'))
+    expect(log).toEqual([
+      ['machine_chest_press', false, false], ['standing_cable_row', false, true],
+      ['machine_chest_press', false, false], ['standing_cable_row', false, true],
+      ['machine_chest_press', false, false], ['standing_cable_row', false, true]
+    ])
+  })
+  it('does every set of every exercise, and unpaired lifts stay straight sets', () => {
+    const w = buildWorkout({ ...base, key: 'B', mode: 'standard', paired: true })
+    const total = w.exercises.reduce((n, e) => n + e.sets.length, 0)
+    const log = run(w)
+    expect(log).toHaveLength(total)
+    expect(w.exercises.every(e => e.sets.every(s => s.done))).toBe(true)
+    const steps = log.filter(([id]) => id === 'db_step_up')
+    expect(steps.length).toBeGreaterThan(1)
+    // Straight sets: consecutive, each followed by a rest.
+    const first = log.findIndex(([id]) => id === 'db_step_up')
+    expect(log.slice(first, first + steps.length).every(([id, , rest]) => id === 'db_step_up' && rest)).toBe(true)
+    // No rest after the very last set.
+    expect(log[log.length - 1][2]).toBe(false)
+  })
+  it('warm-ups for both come first, then the rounds start', () => {
+    const states = { 'machine_chest_press@g': st(100, 10), 'standing_cable_row@g': st(80, 10) }
+    const w = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true, states })
+    const log = run(w).filter(([id]) => id === 'machine_chest_press' || id === 'standing_cable_row')
+    expect(log.slice(0, 4)).toEqual([
+      ['machine_chest_press', true, false], ['standing_cable_row', true, true],
+      ['machine_chest_press', false, false], ['standing_cable_row', false, true]
+    ])
+  })
+  it('uneven pairs (goblet 3 sets, dead bug 2) finish with straight sets', () => {
+    const w = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true })
+    const log = run(w).filter(([id, warm]) => !warm && (id === 'goblet_squat_to_bench' || id === 'dead_bug')).map(([id]) => id)
+    expect(log).toEqual(['goblet_squat_to_bench', 'dead_bug', 'goblet_squat_to_bench', 'dead_bug', 'goblet_squat_to_bench'])
+  })
+  it('a skipped partner hands back to straight sets', () => {
+    const w = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true })
+    w.exercises[2].skipped = true
+    const cp = w.exercises[1]
+    const i = cp.sets.findIndex(s => !s.done)
+    cp.sets[i].done = true
+    const r = afterSet(w, program, 1, i, 0)
+    expect(r.cursor).toBe(1)
+    expect(r.restEndsAt).not.toBeNull()
+  })
+  it('"Next" steps over a partner that is already finished', () => {
+    const w = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true })
+    w.exercises[3].sets.forEach(s => (s.done = true))
+    w.exercises[4].sets.forEach(s => (s.done = true))
+    w.cursor = 3
+    expect(nextIndex(w, program)).toBe(5)
+  })
+  it('Express keeps only pairs that are both in it', () => {
+    const b = buildWorkout({ ...base, key: 'B', mode: 'express', paired: true })
+    expect(ids(b)).toEqual(['leg_press', 'assisted_pull_up', 'half_kneeling_db_press', 'suitcase_carry'])
+    expect(b.restSeconds).toBe(60)
+    expect(partnerIndex(b, program, 0)).toBe(-1)
+    expect(partnerIndex(b, program, 1)).toBe(2)
+  })
+  it('home and bonus sessions are never paired', () => {
+    const h = buildWorkout({ ...base, key: 'H', mode: 'standard', paired: true })
+    expect(h.paired).toBeUndefined()
+  })
+  it('progression still works per exercise and the session is marked paired', () => {
+    const states = { hex_bar_deadlift: st(105, 10), 'machine_chest_press@g': st(100, 12) }
+    const w = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true, states })
+    run(w)
+    const r = finishWorkout(w, program, gym, states, 2)
+    expect(r.states.hex_bar_deadlift.load).toBe(115)
+    expect(r.states['machine_chest_press@g'].load).toBe(105)
+    expect(r.session.paired).toBe(true)
+  })
+  it('a paired session is estimated shorter', () => {
+    const defs = exerciseMap(program)
+    const plain = buildWorkout({ ...base, key: 'A', mode: 'standard' })
+    const paired = buildWorkout({ ...base, key: 'A', mode: 'standard', paired: true })
+    expect(estimateMinutes(paired, defs, program)).toBeLessThan(estimateMinutes(plain, defs, program))
   })
 })

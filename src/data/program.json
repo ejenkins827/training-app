@@ -3,6 +3,7 @@
   "rules": {
     "defaultRestSeconds": 75,
     "expressRestSeconds": 60,
+    "pairRestSeconds": 90,
     "homeRestSeconds": 45,
     "warmupPercent": 0.5,
     "warmupReps": 8,
@@ -26,6 +27,7 @@
   "workouts": {
     "A": {
       "name": "Workout A",
+      "pairs": [["machine_chest_press", "standing_cable_row"], ["goblet_squat_to_bench", "dead_bug"]],
       "items": [
         { "exercise": "hex_bar_deadlift", "sets": 3, "repRange": [8, 10] },
         { "exercise": "machine_chest_press", "sets": 3, "repRange": [10, 12] },
@@ -37,6 +39,7 @@
     },
     "B": {
       "name": "Workout B",
+      "pairs": [["assisted_pull_up", "half_kneeling_db_press"], ["leg_press", "pallof_press"]],
       "items": [
         { "exercise": "leg_press", "sets": 3, "repRange": [10, 12] },
         { "exercise": "assisted_pull_up", "sets": 3, "repRange": [8, 10] },

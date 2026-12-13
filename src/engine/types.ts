@@ -42,6 +42,8 @@ export interface WorkoutItem {
 export interface WorkoutDef {
   name: string
   note?: string
+  /** Supersets used when paired mode is on: alternate one set of each, then one shared rest. */
+  pairs?: [string, string][]
   items: WorkoutItem[]
 }
 
@@ -58,6 +60,8 @@ export interface Phase {
 export interface Rules {
   defaultRestSeconds: number
   expressRestSeconds: number
+  /** Shared rest after each round of a pair. */
+  pairRestSeconds: number
   homeRestSeconds: number
   warmupPercent: number
   warmupReps: number
